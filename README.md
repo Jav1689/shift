@@ -7,9 +7,7 @@ Shift is a four-lane keyboard rhythm game. Each lane has a plain note and an FX-
 | Lane keys | Q (A), W (B) | O (C), P (D) |
 | Modifier | Left Alt | Right Alt |
 
-Open **Controls** to test or remap all six inputs. For a GAMO2 FAUCETWO Portable Edition, hold **Start + FX-L + FX-R + BT-C** for more than three seconds to switch to keyboard-only mode, then bind the four BT and two FX buttons in Shift. [GAMO2 mode instructions](https://www.gamo2.com/en/product/FAUCETWO-Portable-Edition/)
-
-First Shift is a 32-second, 120 BPM metronome chart. It starts with plain notes, introduces each FX side, and ends by mixing them. The clear gauge starts at 50%. Finish at 70% or higher to clear the chart.
+Open **Controls** to test or remap all six inputs.
 
 **Scroll speed** uses osu!mania lazer’s 1.0–40.0 scale. The buttons move one point at a time, and the field takes tenths. Travel time is 11,485 ms divided by the speed, so 8.0 gives about 1.44 seconds. Shift remembers the selected speed. [osu!mania scroll calculation](https://github.com/ppy/osu/blob/master/osu.Game.Rulesets.Mania/UI/DrawableManiaRuleset.cs)
 
