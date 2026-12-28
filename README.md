@@ -31,12 +31,3 @@ Serve the repository root and open [http://localhost:8000](http://localhost:8000
 python -m http.server 8000
 ```
 
-Run the judgment and chart checks with Node.js.
-
-```sh
-node --test game/rules.test.mjs game/scroll-speed.test.mjs
-```
-
-## Next up
-
-- Add a dedicated settings menu for key bindings, scroll speed, and audio.
