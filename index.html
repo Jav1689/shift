@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11151f">
+    <title>Shift</title>
+    <link rel="stylesheet" href="./game/playfield.css">
+    <script type="module" src="./game/playfield.js"></script>
+  </head>
+  <body>
+    <main class="cabinet" aria-label="Shift rhythm game">
+      <section class="track" aria-label="Practice track">
+        <h1 class="wordmark">SHIFT</h1>
+        <div class="track-info">
+          <div class="cover" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <h2>First Shift</h2>
+          <p class="artist">Shift</p>
+          <dl class="track-facts">
+            <div><dt>Tempo</dt><dd>120 BPM</dd></div>
+            <div><dt>Length</dt><dd>0:32</dd></div>
+            <div><dt>Notes</dt><dd id="note-count">89</dd></div>
+          </dl>
+          <button type="button" class="start-button" id="start">Start practice</button>
+          <button type="button" class="secondary-button" id="controls" aria-haspopup="dialog">Controls</button>
+          <p id="phase" class="phase" aria-live="polite" hidden></p>
+        </div>
+        <button type="button" class="sound-button" id="sound" aria-pressed="true">Metronome on</button>
+      </section>
+
+      <div class="play-area">
+        <section class="stage" aria-label="Four-lane playfield" aria-describedby="practice-tip">
+          <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+          <div class="combo-display"><span>Combo</span><strong id="combo">0</strong></div>
+          <div class="highway" id="highway" aria-hidden="true">
+            <div class="lane-grid" id="lane-grid">
+              <div class="lane"></div>
+              <div class="lane"></div>
+              <div class="lane"></div>
+              <div class="lane"></div>
+            </div>
+            <div class="beat-grid" id="beat-grid"></div>
+            <div class="notes" id="notes"></div>
+            <div class="hit-line"></div>
+            <div class="fx-indicators"><span>FX-L</span><span>FX-R</span></div>
+            <div class="hit-feedback" id="hit-feedback" hidden><div id="hit-judgment"></div></div>
+            <div class="countdown" id="countdown" hidden></div>
+          </div>
+          <div class="stage-message" id="stage-message" role="status" aria-live="polite">
+            <strong id="round-title">Ready to play</strong>
+            <p id="practice-tip">Hit notes at the line. Hold the matching FX key before blue notes.</p>
+          </div>
+        </section>
+        <section class="clear-block" aria-label="Clear gauge">
+          <h2>Clear</h2>
+          <div class="gauge" id="gauge" role="meter" aria-label="Clear gauge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50%. Clear at 70%.">
+            <span class="gauge-fill" id="gauge-fill"></span>
+            <span class="gauge-target" aria-hidden="true"></span>
+          </div>
+          <p class="gauge-value" id="gauge-value">50%</p>
+        </section>
+      </div>
+
+      <aside class="scoreboard" aria-label="Score and judgments">
+        <div class="score-block">
+          <h2>Score</h2>
+          <div class="score-value" id="score">000000</div>
+          <dl class="performance">
+            <div><dt>Accuracy</dt><dd id="accuracy">–</dd></div>
+          </dl>
+        </div>
+        <div class="judgment-block">
+          <h2>Judgments</h2>
+          <dl id="breakdown" class="breakdown">
+            <div><dt>Perfect</dt><dd>0</dd></div>
+            <div><dt>Great</dt><dd>0</dd></div>
+            <div><dt>Good</dt><dd>0</dd></div>
+            <div><dt>Wrong FX</dt><dd>0</dd></div>
+            <div><dt>Miss</dt><dd>0</dd></div>
+          </dl>
+        </div>
+      </aside>
+    </main>
+
+    <dialog id="controls-dialog" aria-labelledby="controls-title">
+      <div class="dialog-inner">
+        <header class="dialog-header">
+          <h2 id="controls-title">Controls</h2>
+          <button type="button" class="secondary-button" id="close-controls" autofocus>Done</button>
+        </header>
+        <p>Hold FX-L for A and B, or FX-R for C and D. Press the lane key while FX is held.</p>
+        <div id="binding-grid" class="binding-grid"></div>
+        <p id="binding-status" class="binding-status" role="status">Press a key to test it, or select a binding to change it.</p>
+        <p class="controller-help">For a Voltex-style controller, enable keyboard mode and bind each BT and FX button here.</p>
+        <button type="button" class="secondary-button" id="reset-controls">Restore defaults</button>
+      </div>
+    </dialog>
+    <noscript><p class="no-script">Enable JavaScript to play Shift.</p></noscript>
+  </body>
+</html>

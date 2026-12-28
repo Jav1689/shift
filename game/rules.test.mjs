@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { DEFAULT_BINDINGS, FX, GameRun, LANES } from './rules.js';
+import { practiceChart } from './practice.js';
+
+test('the default layout distinguishes the physical Alt keys', () => {
+  assert.deepEqual(DEFAULT_BINDINGS, {
+    A: 'KeyQ',
+    B: 'KeyW',
+    'FX-L': 'AltLeft',
+    C: 'KeyO',
+    D: 'KeyP',
+    'FX-R': 'AltRight',
+  });
+});
+
+test('FX-L changes only A and B, and both modifiers can be held together', () => {
+  const run = new GameRun([
+    { time: 1, lane: 0, shifted: true },
+    { time: 1, lane: 2, shifted: false },
+    { time: 2, lane: 1, shifted: true },
+    { time: 2, lane: 3, shifted: true },
+  ]);
+
+  run.press('FX-L', 0.9);
+  assert.equal(run.press('A', 1).label, 'Perfect');
+  assert.equal(run.press('C', 1).label, 'Perfect');
+  run.press('FX-R', 1.9);
+  assert.equal(run.press('B', 2).label, 'Perfect');
+  assert.equal(run.press('D', 2).label, 'Perfect');
+});
+
+test('pressing FX after BT does not change the judgment', () => {
+  const run = new GameRun([{ time: 1, lane: 0, shifted: true }]);
+
+  assert.equal(run.press('A', 1).label, 'Wrong FX');
+  run.press('FX-L', 1.001);
+  assert.equal(run.press('A', 1.002), undefined);
+  assert.equal(run.score, 0);
+  assert.equal(run.results['Wrong FX'], 1);
+});
+
+test('the modifier must still be held for a shifted note and released for a plain note', () => {
+  const run = new GameRun([
+    { time: 1, lane: 2, shifted: true },
+    { time: 2, lane: 3, shifted: false },
+  ]);
+
+  run.press('FX-R', 0.9);
+  run.release('FX-R');
+  assert.equal(run.press('C', 1).label, 'Wrong FX');
+  run.press('FX-R', 1.9);
+  assert.equal(run.press('D', 2).label, 'Wrong FX');
+});
+
+test('the practice chart contains all eight note types and can be played through', () => {
+  const noteTypes = new Set(practiceChart.map(({ lane, shifted }) => `${lane}:${shifted}`));
+  const run = new GameRun(practiceChart);
+  assert.equal(noteTypes.size, 8);
+
+  for (const { lane, shifted, time } of practiceChart) {
+    const fx = FX[Math.floor(lane / 2)];
+    const input = LANES[lane];
+    if (shifted) run.press(fx, time - 0.001);
+    else run.release(fx);
+    assert.equal(run.press(input, time).label, 'Perfect');
+    run.release(input);
+  }
+
+  assert.equal(run.bestCombo, practiceChart.length);
+  assert.equal(run.accuracy, 1);
+  assert.equal(run.gauge, 100);
+  assert.equal(run.cleared, true);
+});
+
+test('the clear gauge is independent of combo and does not end a practice run', () => {
+  const chart = Array.from({ length: 14 }, (_, index) => ({ time: index, lane: 0, shifted: false }));
+  const run = new GameRun(chart);
+  assert.equal(run.gauge, 50);
+  run.advance(12);
+  assert.equal(run.gauge, 0);
+  assert.equal(run.cleared, false);
+  assert.equal(run.press('A', 13).label, 'Perfect');
+  assert.equal(run.gauge, 2);
+});

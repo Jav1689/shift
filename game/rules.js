@@ -1,0 +1,104 @@
+export const LANES = ['A', 'B', 'C', 'D'];
+export const FX = ['FX-L', 'FX-R'];
+export const DEFAULT_BINDINGS = {
+  A: 'KeyQ',
+  B: 'KeyW',
+  'FX-L': 'AltLeft',
+  C: 'KeyO',
+  D: 'KeyP',
+  'FX-R': 'AltRight',
+};
+
+const windows = [
+  { label: 'Perfect', seconds: 0.04, points: 1000 },
+  { label: 'Great', seconds: 0.08, points: 700 },
+  { label: 'Good', seconds: 0.12, points: 350 },
+];
+const hitWindow = windows.at(-1).seconds;
+export const CLEAR_TARGET = 70;
+export const START_GAUGE = 50;
+const gaugeDelta = { Perfect: 2, Great: 1.4, Good: 0.6, Miss: -5, 'Wrong FX': -5 };
+
+export class GameRun {
+  constructor(chart) {
+    this.notes = chart.map((note) => ({ ...note, played: false }));
+    this.held = new Set();
+    this.results = { Perfect: 0, Great: 0, Good: 0, Miss: 0, 'Wrong FX': 0 };
+    this.score = 0;
+    this.combo = 0;
+    this.bestCombo = 0;
+    this.gauge = START_GAUGE;
+    this.judged = 0;
+    this.nextMiss = 0;
+    this.feedback = null;
+  }
+
+  isShifted(lane) {
+    return this.held.has(FX[Math.floor(lane / 2)]);
+  }
+
+  press(input, time) {
+    if (this.held.has(input)) return;
+    this.held.add(input);
+
+    const lane = LANES.indexOf(input);
+    if (lane === -1) return;
+
+    this.advance(time);
+    let candidate = null;
+    let bestDistance = Infinity;
+    for (let i = this.nextMiss; i < this.notes.length; i += 1) {
+      const note = this.notes[i];
+      if (note.time > time + hitWindow) break;
+      if (note.played || note.lane !== lane) continue;
+
+      const distance = Math.abs(note.time - time);
+      if (distance < bestDistance) {
+        candidate = note;
+        bestDistance = distance;
+      }
+    }
+    if (!candidate) return;
+
+    if (candidate.shifted !== this.isShifted(lane)) {
+      return this.record(candidate, 'Wrong FX', 0, time);
+    }
+
+    const judgment = windows.find((window) => bestDistance <= window.seconds) ?? windows.at(-1);
+    return this.record(candidate, judgment.label, judgment.points, time);
+  }
+
+  release(input) {
+    this.held.delete(input);
+  }
+
+  advance(time) {
+    while (this.nextMiss < this.notes.length) {
+      const note = this.notes[this.nextMiss];
+      if (note.time >= time - hitWindow) break;
+      this.nextMiss += 1;
+      if (!note.played) this.record(note, 'Miss', 0, time);
+    }
+  }
+
+  record(note, label, points, time) {
+    note.played = true;
+    this.judged += 1;
+    this.results[label] += 1;
+    this.score += points;
+    this.combo = points ? this.combo + 1 : 0;
+    this.bestCombo = Math.max(this.bestCombo, this.combo);
+    const nextGauge = Math.round((this.gauge + gaugeDelta[label]) * 10) / 10;
+    this.gauge = Math.min(100, Math.max(0, nextGauge));
+    this.feedback = { label, lane: note.lane, points, time };
+    return this.feedback;
+  }
+
+  get accuracy() {
+    return this.judged === 0 ? null : this.score / (this.judged * windows[0].points);
+  }
+
+  get cleared() {
+    return this.gauge >= CLEAR_TARGET;
+  }
+}
