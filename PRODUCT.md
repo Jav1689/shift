@@ -29,11 +29,13 @@ Four lanes carry eight tap-note types. The four BT inputs each play one lane. Ho
 - The first chart teaches plain notes, introduces each FX key, then mixes the two sides.
 - Default keyboard inputs are Q/W for A/B and O/P for C/D. Left Alt is FX-L and Right Alt is FX-R. Players can rebind the six inputs for their keyboard or controller.
 - Keep the first release small enough to build and share as a portfolio project.
+- Open practice from the main menu. A completed run shows score, accuracy, best combo, clear gauge, and the judgment counts, with actions to replay or return to the menu.
+- Use the osu!mania lazer 1.0–40.0 visual scroll scale and keep note timing independent of the scroll setting.
 - Scoring and track selection beyond the first practice chart are open decisions.
 
 ## Brand Commitments
 
-The gameplay screen uses a familiar four-lane arcade layout. Track details sit on the left and provide the background palette. A visible frame encloses the lanes, with a vertical clear gauge immediately to their right. Score and the judgment breakdown sit farther right. Combo sits at the top center of the playfield, and judgments appear above the hit line. Light blue marks modified notes on both sides. The playfield has no divider lines, note legend, or printed lane key labels. DJMAX RESPECT V and PLATiNA :: LAB set the craft and readability references.
+The gameplay screen uses a familiar four-lane arcade layout. The playfield keeps fixed dimensions when the browser window is resized. The song panel and score panel sit near opposite desktop edges, leaving room for the orange FX warning rails. The vertical clear gauge extends the right edge of the playfield frame. Track artwork tints the charcoal backdrop. Orange notes carry a small center dash and require FX. The playfield has no lane divider lines, note legend, or printed key labels. DJMAX RESPECT V and PLATiNA :: LAB set the craft and readability references.
 
 ## Product Principles
 

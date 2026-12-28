@@ -9,79 +9,142 @@
     <script type="module" src="./game/playfield.js"></script>
   </head>
   <body>
-    <main class="cabinet" aria-label="Shift rhythm game">
-      <section class="track" aria-label="Practice track">
-        <h1 class="wordmark">SHIFT</h1>
-        <div class="track-info">
-          <div class="cover" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
+    <div class="combo-streak" aria-hidden="true"><span id="combo-streak"></span></div>
+    <main class="shell-screen" id="main-menu" aria-labelledby="menu-title">
+      <section class="screen-panel menu-panel">
+        <h1 id="menu-title">Shift</h1>
+        <div class="screen-track">
+          <div class="cover" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <div>
+            <h2>First Shift</h2>
+            <p>Practice · 4K · 120 BPM</p>
           </div>
-          <h2>First Shift</h2>
-          <p class="artist">Shift</p>
+        </div>
+        <div class="screen-actions">
+          <button type="button" class="start-button" id="open-practice">Play practice</button>
+          <button type="button" class="secondary-button" id="menu-controls" aria-haspopup="dialog">Controls</button>
+        </div>
+      </section>
+    </main>
+
+    <main class="cabinet" id="playfield-screen" aria-label="Shift practice" hidden>
+      <section class="track" aria-label="Practice track">
+        <div class="track-info">
+          <button type="button" class="menu-back" id="practice-menu">Main menu</button>
+          <div class="track-card">
+            <div class="cover" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="song-meta">
+              <h2>First Shift</h2>
+              <p class="artist">Shift</p>
+              <p class="song-tempo">120 BPM</p>
+            </div>
+            <span class="track-mode" aria-label="Four-key mode">4K</span>
+          </div>
           <dl class="track-facts">
-            <div><dt>Tempo</dt><dd>120 BPM</dd></div>
             <div><dt>Length</dt><dd>0:32</dd></div>
             <div><dt>Notes</dt><dd id="note-count">89</dd></div>
           </dl>
           <button type="button" class="start-button" id="start">Start practice</button>
           <button type="button" class="secondary-button" id="controls" aria-haspopup="dialog">Controls</button>
+          <div class="scroll-control" role="group" aria-labelledby="scroll-label">
+            <label id="scroll-label" for="scroll-speed">Scroll speed</label>
+            <div class="scroll-stepper">
+              <button type="button" id="scroll-slower" aria-label="Decrease scroll speed">−</button>
+              <input id="scroll-speed" type="number" min="1" max="40" step="0.1" value="8.0" aria-describedby="scroll-travel">
+              <button type="button" id="scroll-faster" aria-label="Increase scroll speed">+</button>
+            </div>
+            <output id="scroll-travel" for="scroll-speed" aria-label="Note travel time">1435 ms</output>
+          </div>
           <p id="phase" class="phase" aria-live="polite" hidden></p>
         </div>
         <button type="button" class="sound-button" id="sound" aria-pressed="true">Metronome on</button>
       </section>
 
-      <div class="play-area">
-        <section class="stage" aria-label="Four-lane playfield" aria-describedby="practice-tip">
-          <div class="progress" aria-hidden="true"><span id="progress"></span></div>
-          <div class="combo-display"><span>Combo</span><strong id="combo">0</strong></div>
-          <div class="highway" id="highway" aria-hidden="true">
-            <div class="lane-grid" id="lane-grid">
-              <div class="lane"></div>
-              <div class="lane"></div>
-              <div class="lane"></div>
-              <div class="lane"></div>
+      <div class="play-scroll">
+        <div class="play-area">
+          <section class="stage" aria-label="Four-lane playfield" aria-describedby="practice-tip">
+            <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+            <div class="combo-display" id="combo-display" hidden><span>Combo</span><strong id="combo">0</strong></div>
+            <div class="highway" id="highway" aria-hidden="true">
+              <div class="lane-grid" id="lane-grid">
+                <div class="lane"><span class="lane-flash"></span><span class="receptor"></span></div>
+                <div class="lane"><span class="lane-flash"></span><span class="receptor"></span></div>
+                <div class="lane"><span class="lane-flash"></span><span class="receptor"></span></div>
+                <div class="lane"><span class="lane-flash"></span><span class="receptor"></span></div>
+              </div>
+              <div class="beat-grid" id="beat-grid"></div>
+              <div class="notes" id="notes"></div>
+              <div class="hit-line"></div>
+              <div class="fx-indicators"><span>FX-L</span><span>FX-R</span></div>
+              <div class="hit-feedback" id="hit-feedback" hidden>
+                <div id="hit-judgment"></div>
+                <div class="hit-timing" id="hit-timing"></div>
+              </div>
+              <div class="countdown" id="countdown" hidden></div>
             </div>
-            <div class="beat-grid" id="beat-grid"></div>
-            <div class="notes" id="notes"></div>
-            <div class="hit-line"></div>
-            <div class="fx-indicators"><span>FX-L</span><span>FX-R</span></div>
-            <div class="hit-feedback" id="hit-feedback" hidden><div id="hit-judgment"></div></div>
-            <div class="countdown" id="countdown" hidden></div>
-          </div>
-          <div class="stage-message" id="stage-message" role="status" aria-live="polite">
-            <strong id="round-title">Ready to play</strong>
-            <p id="practice-tip">Hit notes at the line. Hold the matching FX key before blue notes.</p>
-          </div>
-        </section>
-        <section class="clear-block" aria-label="Clear gauge">
-          <h2>Clear</h2>
-          <div class="gauge" id="gauge" role="meter" aria-label="Clear gauge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50%. Clear at 70%.">
-            <span class="gauge-fill" id="gauge-fill"></span>
-            <span class="gauge-target" aria-hidden="true"></span>
-          </div>
-          <p class="gauge-value" id="gauge-value">50%</p>
-        </section>
+            <div class="stage-message" id="stage-message" role="status" aria-live="polite">
+              <strong id="round-title">Ready to play</strong>
+              <p id="practice-tip">Hit notes at the line. Hold the matching FX key before orange notes.</p>
+            </div>
+          </section>
+          <section class="clear-block" aria-label="Clear gauge">
+            <h2>Clear</h2>
+            <div class="gauge" id="gauge" role="meter" aria-label="Clear gauge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50%. Clear at 70%.">
+              <span class="gauge-fill" id="gauge-fill"></span>
+              <span class="gauge-target" aria-hidden="true"></span>
+            </div>
+            <p class="gauge-value" id="gauge-value">50%</p>
+          </section>
+          <div class="fx-warning fx-warning-left" id="fx-warning-left" aria-hidden="true" hidden><span>FX-L</span></div>
+          <div class="fx-warning fx-warning-right" id="fx-warning-right" aria-hidden="true" hidden><span>FX-R</span></div>
+        </div>
       </div>
 
       <aside class="scoreboard" aria-label="Score and judgments">
         <div class="score-block">
           <h2>Score</h2>
           <div class="score-value" id="score">000000</div>
-          <dl class="performance">
-            <div><dt>Accuracy</dt><dd id="accuracy">–</dd></div>
-          </dl>
         </div>
         <div class="judgment-block">
           <h2>Judgments</h2>
           <dl id="breakdown" class="breakdown">
-            <div><dt>Perfect</dt><dd>0</dd></div>
-            <div><dt>Great</dt><dd>0</dd></div>
-            <div><dt>Good</dt><dd>0</dd></div>
-            <div><dt>Wrong FX</dt><dd>0</dd></div>
-            <div><dt>Miss</dt><dd>0</dd></div>
+            <div data-judgment="perfect"><dt>Perfect</dt><dd>000</dd></div>
+            <div data-judgment="great"><dt>Great</dt><dd>000</dd></div>
+            <div data-judgment="good"><dt>Good</dt><dd>000</dd></div>
+            <div data-judgment="wrong-fx"><dt>Wrong FX</dt><dd>000</dd></div>
+            <div data-judgment="miss"><dt>Miss</dt><dd>000</dd></div>
           </dl>
         </div>
+        <dl class="performance">
+          <div><dt>Accuracy</dt><dd id="accuracy">–</dd></div>
+        </dl>
       </aside>
+    </main>
+
+    <main class="shell-screen" id="results-screen" aria-labelledby="results-title" hidden>
+      <section class="screen-panel results-panel">
+        <header class="results-header">
+          <div>
+            <h1 id="results-title" tabindex="-1">Results</h1>
+            <p>First Shift</p>
+          </div>
+          <p class="result-status" id="result-status" role="status"></p>
+        </header>
+        <dl class="results-stats">
+          <div class="result-score"><dt>Score</dt><dd id="result-score"></dd></div>
+          <div><dt>Accuracy</dt><dd id="result-accuracy"></dd></div>
+          <div><dt>Best combo</dt><dd id="result-combo"></dd></div>
+          <div><dt>Clear gauge</dt><dd id="result-gauge"></dd></div>
+        </dl>
+        <h2>Judgments</h2>
+        <dl class="breakdown" id="result-breakdown"></dl>
+        <div class="screen-actions">
+          <button type="button" class="start-button" id="retry-practice">Play again</button>
+          <button type="button" class="secondary-button" id="results-menu">Main menu</button>
+        </div>
+      </section>
     </main>
 
     <dialog id="controls-dialog" aria-labelledby="controls-title">
@@ -90,7 +153,7 @@
           <h2 id="controls-title">Controls</h2>
           <button type="button" class="secondary-button" id="close-controls" autofocus>Done</button>
         </header>
-        <p>Hold FX-L for A and B, or FX-R for C and D. Press the lane key while FX is held.</p>
+        <p>Hold FX-L for A and B, or FX-R for C and D. The side cues warn you when orange notes are approaching.</p>
         <div id="binding-grid" class="binding-grid"></div>
         <p id="binding-status" class="binding-status" role="status">Press a key to test it, or select a binding to change it.</p>
         <p class="controller-help">For a Voltex-style controller, enable keyboard mode and bind each BT and FX button here.</p>

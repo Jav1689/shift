@@ -2,29 +2,46 @@ import { CLEAR_TARGET, DEFAULT_BINDINGS, FX, GameRun, LANES } from './rules.js';
 import { BEAT_SECONDS, PRACTICE_BEATS, practiceArtwork, practiceChart, practiceSection } from './practice.js';
 import { INPUTS, keyLabel, loadBindings, saveBindings } from './bindings.js';
 import { PracticeClock } from './clock.js';
+import { MIN_SCROLL_SPEED, MAX_SCROLL_SPEED, loadScrollSpeed, normalizeScrollSpeed, noteTravelSeconds, saveScrollSpeed } from './scroll-speed.js';
 
-const travelSeconds = 1.9;
+const fxCueSeconds = 0.9;
 const duration = PRACTICE_BEATS * BEAT_SECONDS;
 const element = (id) => document.getElementById(id);
+const menuScreen = element('main-menu');
+const playfieldScreen = element('playfield-screen');
+const resultsScreen = element('results-screen');
+const menuPractice = element('open-practice');
 const start = element('start');
 const sound = element('sound');
+const scrollSpeedInput = element('scroll-speed');
+const scrollTravel = element('scroll-travel');
+const slower = element('scroll-slower');
+const faster = element('scroll-faster');
 const phase = element('phase');
 const highway = element('highway');
 const noteLayer = element('notes');
 const beatLayer = element('beat-grid');
 const progress = element('progress');
 const countdown = element('countdown');
+const comboDisplay = element('combo-display');
+const comboValue = element('combo');
+const comboStreak = element('combo-streak');
 const message = element('stage-message');
 const roundTitle = element('round-title');
 const practiceTip = element('practice-tip');
 const feedback = element('hit-feedback');
 const hitJudgment = element('hit-judgment');
+const hitTiming = element('hit-timing');
 const lanes = Array.from(element('lane-grid').children);
+const laneFlashes = lanes.map((lane) => lane.firstElementChild);
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const fxIndicators = Array.from(highway.querySelector('.fx-indicators').children);
+const fxWarnings = [element('fx-warning-left'), element('fx-warning-right')];
 const breakdown = new Map(Array.from(element('breakdown').children, (row) => [
   row.firstElementChild.textContent,
   row,
 ]));
+const resultBreakdown = element('result-breakdown');
 const controlsDialog = element('controls-dialog');
 const bindingGrid = element('binding-grid');
 const bindingStatus = element('binding-status');
@@ -33,6 +50,7 @@ let run = new GameRun(practiceChart);
 let clock;
 let mode = 'ready';
 let muted = false;
+let scrollSpeed = loadScrollSpeed();
 let frame = 0;
 let currentPhase = '';
 let lastFeedback;
@@ -43,7 +61,8 @@ let actionByCode = invertBindings();
 let listeningFor;
 const testingHeld = new Set();
 
-const beatLines = Array.from({ length: 7 }, () => {
+const visibleBeatCount = Math.ceil((noteTravelSeconds(MIN_SCROLL_SPEED) + .25) / BEAT_SECONDS) + 1;
+const beatLines = Array.from({ length: visibleBeatCount }, () => {
   const line = document.createElement('div');
   line.className = 'beat-line';
   beatLayer.append(line);
@@ -68,7 +87,7 @@ function showPreview() {
     return note;
   }));
   for (const [index, line] of beatLines.entries()) {
-    line.hidden = false;
+    line.hidden = index >= 7;
     line.classList.toggle('measure', index % 4 === 0);
     line.style.top = `${index * 13.65}%`;
     line.style.transform = '';
@@ -90,10 +109,30 @@ function setLaneLights(held = run.held) {
   }
 }
 
+function replayMotion(target, frames, options) {
+  if (reducedMotion.matches) return;
+  for (const animation of target.getAnimations()) animation.cancel();
+  target.animate(frames, options);
+}
+
+function flashLane(lane) {
+  const glow = laneFlashes[lane];
+  glow.classList.toggle('is-shifted', run.isShifted(lane));
+  replayMotion(glow, [{ opacity: 0.58 }, { opacity: 0 }], { duration: 220, easing: 'ease-out' });
+}
+
+function flashComboStreak() {
+  replayMotion(comboStreak, [
+    { transform: 'translateX(-75%)', opacity: 0 },
+    { opacity: .55, offset: .38 },
+    { transform: 'translateX(75%)', opacity: 0 },
+  ], { duration: 730, easing: 'ease-in-out' });
+}
+
 function updateScore() {
   element('score').textContent = String(run.score).padStart(6, '0');
-  element('combo').textContent = run.combo;
-  element('accuracy').textContent = run.accuracy === null ? '–' : `${(100 * run.accuracy).toFixed(1)}%`;
+  comboValue.textContent = run.combo;
+  element('accuracy').textContent = formatAccuracy();
   const gauge = element('gauge');
   const displayedGauge = Math.floor(run.gauge);
   gauge.setAttribute('aria-valuenow', displayedGauge);
@@ -102,12 +141,16 @@ function updateScore() {
   element('gauge-value').textContent = `${displayedGauge}%`;
   element('gauge-fill').style.transform = `scaleY(${run.gauge / 100})`;
   for (const [label, row] of breakdown) {
-    row.lastElementChild.textContent = run.results[label];
-    row.classList.toggle('is-error', label === 'Miss' || label === 'Wrong FX');
+    row.lastElementChild.textContent = String(run.results[label]).padStart(3, '0');
   }
 }
 
+function formatAccuracy() {
+  return run.accuracy === null ? '–' : `${(100 * run.accuracy).toFixed(1)}%`;
+}
+
 function draw(time) {
+  const travelSeconds = noteTravelSeconds(scrollSpeed);
   const pixelsPerSecond = hitY / travelSeconds;
   function positionAt(target) {
     return hitY + (time - target) * pixelsPerSecond;
@@ -122,25 +165,51 @@ function draw(time) {
     element.style.transform = `translateY(${y}px)`;
   }
 
+  const upcomingFx = new Set();
   for (const [index, note] of run.notes.entries()) {
     const node = noteElements[index];
     const distance = note.time - time;
     const visible = !note.played && distance <= travelSeconds && distance >= -.15;
     node.hidden = !visible;
-    if (visible) node.style.transform = `translateY(${positionAt(note.time) - (note.shifted ? 7.5 : 6)}px)`;
+    if (visible) node.style.transform = `translateY(calc(${positionAt(note.time)}px - 50%))`;
+    if (!note.played && note.shifted && distance >= 0 && distance <= fxCueSeconds) {
+      upcomingFx.add(Math.floor(note.lane / 2));
+    }
+  }
+  for (const [index, warning] of fxWarnings.entries()) {
+    warning.hidden = !upcomingFx.has(index);
   }
 
   const live = run.feedback;
+  const elapsed = live ? time - live.time : Infinity;
+  comboDisplay.hidden = run.combo === 0 || elapsed > 1;
+  feedback.hidden = elapsed > .62;
   if (live !== lastFeedback) {
     lastFeedback = live;
     updateScore();
     if (live) {
       hitJudgment.textContent = live.label;
-      feedback.classList.toggle('is-error', live.points === 0);
+      hitTiming.textContent = live.timing ?? '';
+      hitTiming.dataset.timing = live.timing?.toLowerCase() ?? '';
+      feedback.dataset.judgment = breakdown.get(live.label).dataset.judgment;
       for (const [label, row] of breakdown) row.classList.toggle('is-recent', label === live.label);
+
+      if (!comboDisplay.hidden) {
+        replayMotion(comboValue, [
+          { transform: 'scale(.93)' },
+          { transform: 'scale(1.11)', offset: .35 },
+          { transform: 'scale(1)' },
+        ], { duration: 215, easing: 'ease-out' });
+      }
+      if (!feedback.hidden) {
+        replayMotion(feedback, [
+          { transform: 'translateY(8px) scale(.95)', opacity: .62 },
+          { transform: 'translateY(-2px) scale(1.025)', offset: .42 },
+          { transform: 'translateY(0) scale(1)', opacity: 1 },
+        ], { duration: 205, easing: 'ease-out' });
+      }
     }
   }
-  feedback.hidden = !live || time - live.time > .62;
   if (feedback.hidden && live) breakdown.get(live.label).classList.remove('is-recent');
   countdown.hidden = time >= 0;
   if (!countdown.hidden) countdown.textContent = Math.min(4, Math.ceil(-time / BEAT_SECONDS));
@@ -159,8 +228,7 @@ function tick() {
   run.advance(time);
   draw(time);
   if (time >= duration) {
-    const accuracy = `${(100 * (run.accuracy ?? 0)).toFixed(1)}% accuracy`;
-    stopPractice(run.cleared ? 'Cleared' : 'Practice complete', `${accuracy}. Best combo ${run.bestCombo}.`);
+    showResults();
     return;
   }
   frame = requestAnimationFrame(tick);
@@ -197,7 +265,7 @@ async function startPractice() {
   }
 }
 
-function stopPractice(title = 'Practice stopped', description = 'Start practice to try again from the beginning.') {
+function endPractice() {
   cancelAnimationFrame(frame);
   clock?.stop();
   mode = 'ready';
@@ -205,12 +273,60 @@ function stopPractice(title = 'Practice stopped', description = 'Start practice 
   setLaneLights();
   phase.hidden = true;
   countdown.hidden = true;
+  comboDisplay.hidden = true;
   feedback.hidden = true;
+  for (const animation of comboStreak.getAnimations()) animation.cancel();
+  for (const warning of fxWarnings) warning.hidden = true;
+}
+
+function stopPractice(title = 'Practice stopped', description = 'Start practice to try again from the beginning.') {
+  endPractice();
   message.hidden = false;
   roundTitle.textContent = title;
   practiceTip.textContent = description;
   start.textContent = 'Restart practice';
   showPreview();
+}
+
+function showScreen(screen, firstFocus) {
+  for (const panel of [menuScreen, playfieldScreen, resultsScreen]) panel.hidden = panel !== screen;
+  window.scrollTo(0, 0);
+  firstFocus.focus({ preventScroll: true });
+}
+
+function openPractice() {
+  run = new GameRun(practiceChart);
+  updateScore();
+  for (const row of breakdown.values()) row.classList.remove('is-recent');
+  progress.style.transform = 'scaleX(0)';
+  message.hidden = false;
+  roundTitle.textContent = 'Ready to play';
+  practiceTip.textContent = 'Hit notes at the line. Hold the matching FX key before orange notes.';
+  start.textContent = 'Start practice';
+  showPreview();
+  showScreen(playfieldScreen, start);
+}
+
+function openMenu() {
+  if (mode !== 'ready') endPractice();
+  showScreen(menuScreen, menuPractice);
+}
+
+function showResults() {
+  endPractice();
+  const status = element('result-status');
+  status.textContent = run.cleared ? 'Cleared' : 'Clear missed';
+  status.classList.toggle('is-clear', run.cleared);
+  element('result-score').textContent = String(run.score).padStart(6, '0');
+  element('result-accuracy').textContent = formatAccuracy();
+  element('result-combo').textContent = run.bestCombo;
+  element('result-gauge').textContent = `${Math.floor(run.gauge)}%`;
+  resultBreakdown.replaceChildren(...Array.from(breakdown.values(), (row) => {
+    const result = row.cloneNode(true);
+    result.classList.remove('is-recent');
+    return result;
+  }));
+  showScreen(resultsScreen, element('results-title'));
 }
 
 function invertBindings() {
@@ -284,7 +400,7 @@ window.addEventListener('keydown', (event) => {
     return;
   }
 
-  if (mode !== 'playing') return;
+  if (mode !== 'playing' || event.target === scrollSpeedInput) return;
   if (event.code === 'Escape') {
     event.preventDefault();
     stopPractice();
@@ -294,8 +410,12 @@ window.addEventListener('keydown', (event) => {
   if (!input) return;
   event.preventDefault();
   if (event.repeat) return;
-  run.press(input, clock.at(event.timeStamp));
+  const hit = run.press(input, clock.at(event.timeStamp));
   setLaneLights();
+  if (hit?.points) {
+    flashLane(hit.lane);
+    if (run.combo % 100 === 0) flashComboStreak();
+  }
 }, true);
 
 window.addEventListener('keyup', (event) => {
@@ -333,11 +453,41 @@ sound.addEventListener('click', () => {
   sound.textContent = muted ? 'Metronome off' : 'Metronome on';
   sound.setAttribute('aria-pressed', !muted);
 });
-element('controls').addEventListener('click', () => {
+
+function updateScrollSpeedControls() {
+  scrollSpeedInput.value = scrollSpeed.toFixed(1);
+  scrollTravel.textContent = `${Math.floor(noteTravelSeconds(scrollSpeed) * 1000)} ms`;
+  slower.disabled = scrollSpeed === MIN_SCROLL_SPEED;
+  faster.disabled = scrollSpeed === MAX_SCROLL_SPEED;
+}
+
+function changeScrollSpeed(value) {
+  if (Number.isFinite(value)) {
+    scrollSpeed = normalizeScrollSpeed(value);
+    saveScrollSpeed(scrollSpeed);
+  }
+  updateScrollSpeedControls();
+}
+
+slower.addEventListener('click', () => changeScrollSpeed(scrollSpeed - 1));
+faster.addEventListener('click', () => changeScrollSpeed(scrollSpeed + 1));
+scrollSpeedInput.addEventListener('change', () => changeScrollSpeed(scrollSpeedInput.valueAsNumber));
+menuPractice.addEventListener('click', openPractice);
+element('practice-menu').addEventListener('click', openMenu);
+element('results-menu').addEventListener('click', openMenu);
+element('retry-practice').addEventListener('click', () => {
+  openPractice();
+  void startPractice();
+});
+
+function openControls() {
   if (mode !== 'ready') stopPractice();
   controlsDialog.showModal();
   updateBindingButtons();
-});
+}
+
+element('controls').addEventListener('click', openControls);
+element('menu-controls').addEventListener('click', openControls);
 element('close-controls').addEventListener('click', () => controlsDialog.close());
 controlsDialog.addEventListener('close', () => {
   listeningFor = undefined;
@@ -362,4 +512,4 @@ for (const [name, color] of Object.entries(practiceArtwork)) {
 element('note-count').textContent = practiceChart.length;
 updateBindingButtons();
 updateScore();
-showPreview();
+updateScrollSpeedControls();

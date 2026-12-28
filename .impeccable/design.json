@@ -124,21 +124,6 @@
           "oklch(95% 0.025 244.9)"
         ]
       },
-      "bad": {
-        "role": "secondary",
-        "displayName": "Error Pink",
-        "canonical": "#ffb2bd",
-        "tonalRamp": [
-          "oklch(15% 0.025 9.8)",
-          "oklch(26% 0.045 9.8)",
-          "oklch(37% 0.070 9.8)",
-          "oklch(49% 0.091 9.8)",
-          "oklch(61% 0.091 9.8)",
-          "oklch(73% 0.091 9.8)",
-          "oklch(85% 0.065 9.8)",
-          "oklch(95% 0.025 9.8)"
-        ]
-      },
       "cover-light": {
         "role": "secondary",
         "displayName": "Cover Light",
@@ -198,6 +183,111 @@
           "oklch(85% 0.053 259.0)",
           "oklch(95% 0.025 259.0)"
         ]
+      },
+      "fx-note": {
+        "role": "primary",
+        "displayName": "FX Orange",
+        "canonical": "#ed8327",
+        "tonalRamp": [
+          "#301f10",
+          "#4e3016",
+          "#73451e",
+          "#9b5b23",
+          "#c16f27",
+          "#ed8327",
+          "#efa25e",
+          "#f5cdaa"
+        ]
+      },
+      "fx-cue": {
+        "role": "primary",
+        "displayName": "FX Cue",
+        "canonical": "#ffba70",
+        "tonalRamp": [
+          "#33281c",
+          "#53402b",
+          "#7b5d3d",
+          "#a67c4f",
+          "#cf9960",
+          "#ffba70",
+          "#fcca94",
+          "#fce2c6"
+        ]
+      },
+      "judge-perfect": {
+        "role": "secondary",
+        "displayName": "Perfect Cyan",
+        "canonical": "#a3e6ff",
+        "tonalRamp": [
+          "#242f33",
+          "#394c53",
+          "#53707b",
+          "#6e97a6",
+          "#88bccf",
+          "#a3e6ff",
+          "#b9eafc",
+          "#d9f2fc"
+        ]
+      },
+      "judge-great": {
+        "role": "secondary",
+        "displayName": "Great Gold",
+        "canonical": "#ffd687",
+        "tonalRamp": [
+          "#332c20",
+          "#534731",
+          "#7b6947",
+          "#a68d5d",
+          "#cfaf72",
+          "#ffd687",
+          "#fcdea4",
+          "#fcecce"
+        ]
+      },
+      "judge-good": {
+        "role": "secondary",
+        "displayName": "Good Green",
+        "canonical": "#b0df8e",
+        "tonalRamp": [
+          "#262e21",
+          "#3d4a33",
+          "#596d4a",
+          "#769362",
+          "#92b677",
+          "#b0df8e",
+          "#c2e5aa",
+          "#def0d1"
+        ]
+      },
+      "judge-wrong-fx": {
+        "role": "secondary",
+        "displayName": "Wrong FX Lavender",
+        "canonical": "#dfbcff",
+        "tonalRamp": [
+          "#2e2833",
+          "#4a4053",
+          "#6d5e7b",
+          "#937ea6",
+          "#b69bcf",
+          "#dfbcff",
+          "#e5cbfc",
+          "#f0e2fc"
+        ]
+      },
+      "judge-miss": {
+        "role": "secondary",
+        "displayName": "Miss Rose",
+        "canonical": "#ff9fb6",
+        "tonalRamp": [
+          "#332427",
+          "#53383e",
+          "#7b515b",
+          "#a66c7a",
+          "#cf8496",
+          "#ff9fb6",
+          "#fcb6c7",
+          "#fcd7e0"
+        ]
       }
     },
     "typographyMeta": {
@@ -229,12 +319,12 @@
     "shadows": [
       {
         "name": "hit-line",
-        "value": "0 2px 11px #9cbde47d",
+        "value": "0 2px 12px #79d0ff88",
         "purpose": "Highlights the timing reference."
       },
       {
         "name": "shifted-lane",
-        "value": "inset 0 -110px 90px -85px #32668e",
+        "value": "inset 0 -110px 90px -85px #8c4d26",
         "purpose": "Signals a held FX key in its lanes."
       },
       {
@@ -244,7 +334,7 @@
       },
       {
         "name": "shifted-pressed-lane",
-        "value": "inset 0 -128px 100px -76px #5ca9e7",
+        "value": "inset 0 -128px 100px -76px #ed8327",
         "purpose": "Signals a pressed lane with its FX key held."
       }
     ],
@@ -253,6 +343,16 @@
         "name": "ambient-light",
         "value": "24s ease-in-out infinite alternate",
         "purpose": "Drifts the track palette behind the stage. Disabled under reduced motion."
+      },
+      {
+        "name": "fx-warning-pulse",
+        "value": "760ms ease-in-out infinite alternate",
+        "purpose": "Pulse the outward gradient while an FX note is approaching."
+      },
+      {
+        "name": "combo-streak",
+        "value": "730ms ease-in-out",
+        "purpose": "Sweep the backdrop at each 100-combo milestone."
       }
     ],
     "breakpoints": [
@@ -262,11 +362,11 @@
       },
       {
         "name": "two-column",
-        "value": "850px"
+        "value": "1020px"
       },
       {
         "name": "stacked",
-        "value": "490px"
+        "value": "760px"
       }
     ]
   },
@@ -277,7 +377,7 @@
       "refersTo": "button-primary",
       "description": "The main action in the track column.",
       "html": "<div class=\"ds-sample\"><button class=\"ds-start-button\" type=\"button\">Start practice</button></div>",
-      "css": ".ds-sample{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--bad:#ffb2bd;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-sample button { font: inherit; color: inherit; cursor: pointer; }\n.ds-sample button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }\n.ds-sample button:disabled { opacity: .55; cursor: default; }\n.ds-start-button, .ds-secondary-button, .ds-sound-button { min-height: 42px; border: 1px solid transparent; border-radius: 5px; padding: 9px 14px; font-size: .92rem; font-weight: 650; }\n.ds-start-button { width: 100%; color: #102038; background: var(--blue); }\n.ds-start-button:hover:not(:disabled) { background: #c2ebff; }"
+      "css": ".ds-sample{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--fx-note:#ed8327;--fx-cue:#ffba70;--judge-perfect:#a3e6ff;--judge-great:#ffd687;--judge-good:#b0df8e;--judge-wrong-fx:#dfbcff;--judge-miss:#ff9fb6;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-sample button { font: inherit; color: inherit; cursor: pointer; }\n.ds-sample button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }\n.ds-sample button:disabled { opacity: .55; cursor: default; }\n.ds-start-button, .ds-secondary-button, .ds-sound-button { min-height: 42px; border: 1px solid transparent; border-radius: 5px; padding: 9px 14px; font-size: .92rem; font-weight: 650; }\n.ds-start-button { width: 100%; color: #102038; background: var(--blue); }\n.ds-start-button:hover:not(:disabled) { background: #c2ebff; }"
     },
     {
       "name": "Secondary action",
@@ -285,7 +385,7 @@
       "refersTo": "button-secondary",
       "description": "Use raised navy for Controls, Done and Restore defaults.",
       "html": "<div class=\"ds-sample\"><button class=\"ds-secondary-button\" type=\"button\">Controls</button></div>",
-      "css": ".ds-sample{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--bad:#ffb2bd;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-sample button { font: inherit; color: inherit; cursor: pointer; }\n.ds-sample button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }\n.ds-sample button:disabled { opacity: .55; cursor: default; }\n.ds-start-button, .ds-secondary-button, .ds-sound-button { min-height: 42px; border: 1px solid transparent; border-radius: 5px; padding: 9px 14px; font-size: .92rem; font-weight: 650; }\n.ds-secondary-button { color: var(--ink); background: var(--raised); border-color: var(--line); }\n.ds-secondary-button:hover { background: #2a384d; }"
+      "css": ".ds-sample{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--fx-note:#ed8327;--fx-cue:#ffba70;--judge-perfect:#a3e6ff;--judge-great:#ffd687;--judge-good:#b0df8e;--judge-wrong-fx:#dfbcff;--judge-miss:#ff9fb6;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-sample button { font: inherit; color: inherit; cursor: pointer; }\n.ds-sample button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }\n.ds-sample button:disabled { opacity: .55; cursor: default; }\n.ds-start-button, .ds-secondary-button, .ds-sound-button { min-height: 42px; border: 1px solid transparent; border-radius: 5px; padding: 9px 14px; font-size: .92rem; font-weight: 650; }\n.ds-secondary-button { color: var(--ink); background: var(--raised); border-color: var(--line); }\n.ds-secondary-button:hover { background: #2a384d; }"
     },
     {
       "name": "Metronome toggle",
@@ -293,7 +393,7 @@
       "refersTo": "button-metronome",
       "description": "A text toggle at the edge of the track column.",
       "html": "<div class=\"ds-sample\"><button class=\"ds-sound-button\" type=\"button\" aria-pressed=\"true\">Metronome on</button></div>",
-      "css": ".ds-sample{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--bad:#ffb2bd;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-sample button { font: inherit; color: inherit; cursor: pointer; }\n.ds-sample button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }\n.ds-sample button:disabled { opacity: .55; cursor: default; }\n.ds-start-button, .ds-secondary-button, .ds-sound-button { min-height: 42px; border: 1px solid transparent; border-radius: 5px; padding: 9px 14px; font-size: .92rem; font-weight: 650; }\n.ds-sound-button { margin-top: auto; margin-bottom: 22px; align-self: flex-start; padding-inline: 0; background: transparent; color: var(--muted); }\n.ds-sound-button:hover { color: var(--ink); }"
+      "css": ".ds-sample{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--fx-note:#ed8327;--fx-cue:#ffba70;--judge-perfect:#a3e6ff;--judge-great:#ffd687;--judge-good:#b0df8e;--judge-wrong-fx:#dfbcff;--judge-miss:#ff9fb6;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-sample button { font: inherit; color: inherit; cursor: pointer; }\n.ds-sample button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }\n.ds-sample button:disabled { opacity: .55; cursor: default; }\n.ds-start-button, .ds-secondary-button, .ds-sound-button { min-height: 42px; border: 1px solid transparent; border-radius: 5px; padding: 9px 14px; font-size: .92rem; font-weight: 650; }\n.ds-sound-button { margin-top: auto; margin-bottom: 22px; align-self: flex-start; padding-inline: 0; background: transparent; color: var(--muted); }\n.ds-sound-button:hover { color: var(--ink); }"
     },
     {
       "name": "Binding map",
@@ -301,7 +401,7 @@
       "refersTo": "binding-button",
       "description": "Four BT keys above two FX keys that each span their pair.",
       "html": "<div class=\"ds-sample\"><div class=\"ds-binding-grid\"><button class=\"ds-secondary-button\" type=\"button\" data-input=\"A\"><span>BT-A</span>Q</button><button class=\"ds-secondary-button\" type=\"button\" data-input=\"B\"><span>BT-B</span>W</button><button class=\"ds-secondary-button\" type=\"button\" data-input=\"C\"><span>BT-C</span>O</button><button class=\"ds-secondary-button\" type=\"button\" data-input=\"D\"><span>BT-D</span>P</button><button class=\"ds-secondary-button\" type=\"button\" data-input=\"FX-L\"><span>FX-L</span>Left Alt</button><button class=\"ds-secondary-button\" type=\"button\" data-input=\"FX-R\"><span>FX-R</span>Right Alt</button></div></div>",
-      "css": ".ds-sample{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--bad:#ffb2bd;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-sample button { font: inherit; color: inherit; cursor: pointer; }\n.ds-sample button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }\n.ds-sample button:disabled { opacity: .55; cursor: default; }\n.ds-start-button, .ds-secondary-button, .ds-sound-button { min-height: 42px; border: 1px solid transparent; border-radius: 5px; padding: 9px 14px; font-size: .92rem; font-weight: 650; }\n.ds-secondary-button { color: var(--ink); background: var(--raised); border-color: var(--line); }\n.ds-secondary-button:hover { background: #2a384d; }\n.ds-binding-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }\n.ds-binding-grid button { min-height: 57px; padding-inline: 10px; text-align: left; }\n.ds-binding-grid [data-input=\"FX-L\"] { grid-area: 2 / 1 / auto / span 2; }\n.ds-binding-grid [data-input=\"FX-R\"] { grid-area: 2 / 3 / auto / span 2; }\n.ds-binding-grid button span { display: block; color: var(--muted); font-size: .78rem; }\n.ds-binding-grid button.ds-is-held, .ds-binding-grid button.ds-is-listening { border-color: var(--blue); color: var(--blue); }\n.ds-binding-grid button:active { border-color: var(--blue); color: var(--blue); }"
+      "css": ".ds-sample{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--fx-note:#ed8327;--fx-cue:#ffba70;--judge-perfect:#a3e6ff;--judge-great:#ffd687;--judge-good:#b0df8e;--judge-wrong-fx:#dfbcff;--judge-miss:#ff9fb6;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-sample button { font: inherit; color: inherit; cursor: pointer; }\n.ds-sample button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }\n.ds-sample button:disabled { opacity: .55; cursor: default; }\n.ds-start-button, .ds-secondary-button, .ds-sound-button { min-height: 42px; border: 1px solid transparent; border-radius: 5px; padding: 9px 14px; font-size: .92rem; font-weight: 650; }\n.ds-secondary-button { color: var(--ink); background: var(--raised); border-color: var(--line); }\n.ds-secondary-button:hover { background: #2a384d; }\n.ds-binding-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }\n.ds-binding-grid button { min-height: 57px; padding-inline: 10px; text-align: left; }\n.ds-binding-grid [data-input=\"FX-L\"] { grid-area: 2 / 1 / auto / span 2; }\n.ds-binding-grid [data-input=\"FX-R\"] { grid-area: 2 / 3 / auto / span 2; }\n.ds-binding-grid button span { display: block; color: var(--muted); font-size: .78rem; }\n.ds-binding-grid button.ds-is-held, .ds-binding-grid button.ds-is-listening { border-color: var(--blue); color: var(--blue); }\n.ds-binding-grid button:active { border-color: var(--blue); color: var(--blue); }"
     },
     {
       "name": "Plain note",
@@ -309,23 +409,23 @@
       "refersTo": "note",
       "description": "White bar for a tap with the matching FX released.",
       "html": "<div class=\"ds-note-sample\"><i class=\"ds-note\" style=\"--lane:0\"></i></div>",
-      "css": ".ds-note-sample{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--bad:#ffb2bd;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-note-sample { position: relative; height: 12px; width: 100%; }\n.ds-note { position: absolute; top: 0; left: calc(var(--lane) * 25% + 9px); width: calc(25% - 18px); height: 12px; border-radius: 2px; background: var(--ink); border-bottom: 3px solid #9da9c0; }\n.ds-note-sample .ds-note { position: relative; display: block; left: 0; width: 100%; box-sizing: border-box; }"
+      "css": ".ds-note-sample{--field:#090e16;--ink:#f2f6ff;--muted:#a4b2c8;--blue:#96d9ff;--blue-strong:#5ca9e7;--fx-note:#ed8327;--fx-cue:#ffba70;--judge-perfect:#a3e6ff;--judge-great:#ffd687;--judge-good:#b0df8e;--judge-wrong-fx:#dfbcff;--judge-miss:#ff9fb6;--display-font:\"Barlow Semi Condensed\",Bahnschrift,sans-serif;}\n.ds-note-sample {position:relative;height:30px;width:100%;}\n.ds-note {\n  position: absolute;\n  top: 0;\n  left: calc(var(--lane) * 25% + 9px);\n  width: calc(25% - 18px);\n  height: 30px;\n  border: 1px solid #d1ddeb;\n  border-bottom: 4px solid #9da9c0;\n  border-radius: 3px;\n  background: linear-gradient(#f6f9ff, var(--ink));\n}\n.ds-note-sample .ds-note {position:relative;display:block;left:0;width:100%;box-sizing:border-box;}"
     },
     {
       "name": "Modified note",
       "kind": "custom",
       "refersTo": "note-shifted",
-      "description": "Taller ice-blue bar for a tap with the matching FX held.",
+      "description": "An orange bar with a short dark dash for a tap requiring FX.",
       "html": "<div class=\"ds-note-sample\"><i class=\"ds-note ds-shifted\" style=\"--lane:0\"></i></div>",
-      "css": ".ds-note-sample{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--bad:#ffb2bd;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-note-sample { position: relative; height: 15px; width: 100%; }\n.ds-note { position: absolute; top: 0; left: calc(var(--lane) * 25% + 9px); width: calc(25% - 18px); height: 12px; border-radius: 2px; background: var(--ink); border-bottom: 3px solid #9da9c0; }\n.ds-note.ds-shifted { height: 15px; border-bottom-color: #529ccd; background: var(--blue); }\n.ds-note.ds-shifted::after { content: ''; position: absolute; inset: 3px 5px auto; height: 1px; background: #d9f1ff; }\n.ds-note-sample .ds-note { position: relative; display: block; left: 0; width: 100%; box-sizing: border-box; }"
+      "css": ".ds-note-sample{--field:#090e16;--ink:#f2f6ff;--muted:#a4b2c8;--blue:#96d9ff;--blue-strong:#5ca9e7;--fx-note:#ed8327;--fx-cue:#ffba70;--judge-perfect:#a3e6ff;--judge-great:#ffd687;--judge-good:#b0df8e;--judge-wrong-fx:#dfbcff;--judge-miss:#ff9fb6;--display-font:\"Barlow Semi Condensed\",Bahnschrift,sans-serif;}\n.ds-note-sample {position:relative;height:35px;width:100%;}\n.ds-note {\n  position: absolute;\n  top: 0;\n  left: calc(var(--lane) * 25% + 9px);\n  width: calc(25% - 18px);\n  height: 30px;\n  border: 1px solid #d1ddeb;\n  border-bottom: 4px solid #9da9c0;\n  border-radius: 3px;\n  background: linear-gradient(#f6f9ff, var(--ink));\n}\n.ds-note.ds-shifted { height: 35px; border-color: #ffd199; border-bottom-color: #ac541a; background: linear-gradient(#ffae54, var(--fx-note)); }\n.ds-note.ds-shifted::after { content: ''; position: absolute; left: 50%; top: 50%; width: clamp(10px, 16%, 22px); height: 5px; transform: translate(-50%, -50%); border-radius: 2px; background: #6e330f; }\n.ds-note-sample .ds-note {position:relative;display:block;left:0;width:100%;box-sizing:border-box;}"
     },
     {
       "name": "Clear gauge",
       "kind": "custom",
       "refersTo": "gauge",
-      "description": "A bottom-up meter with a clear marker at 70%.",
+      "description": "A vertical meter integrated into the steel rail, with a 70% clear marker.",
       "html": "<section class=\"ds-clear-block\"><h2>Clear</h2><div class=\"ds-gauge\" role=\"meter\" aria-label=\"Clear gauge\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"50\"><span class=\"ds-gauge-fill\"></span><span class=\"ds-gauge-target\"></span></div><p class=\"ds-gauge-value\">50%</p></section>",
-      "css": ".ds-clear-block{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--bad:#ffb2bd;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-clear-block { display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 0; padding: 6px 0 0; }\n.ds-clear-block h2 { margin: 0; color: var(--muted); font-size: .73rem; font-weight: 700; }\n.ds-gauge { position: relative; width: 16px; flex: 1; border: 1px solid #4a607c; border-radius: 3px; background: #152235; }\n.ds-gauge-fill { position: absolute; inset: 0; border-radius: inherit; transform-origin: bottom; transform: scaleY(.5); background: var(--blue-strong); }\n.ds-gauge.ds-is-clear .ds-gauge-fill { background: var(--blue); }\n.ds-gauge-target { position: absolute; left: -4px; right: -4px; bottom: 70%; height: 2px; background: var(--ink); }\n.ds-gauge-target::after { content: '70'; position: absolute; left: calc(100% + 1px); top: -5px; color: var(--muted); font-size: .64rem; line-height: 1; }\n.ds-gauge-value { margin: 0; color: var(--ink); font-size: .89rem; font-weight: 760; font-variant-numeric: tabular-nums; }\n.ds-clear-block { min-height: 145px; }"
+      "css": ".ds-clear-block{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--fx-note:#ed8327;--fx-cue:#ffba70;--judge-perfect:#a3e6ff;--judge-great:#ffd687;--judge-good:#b0df8e;--judge-wrong-fx:#dfbcff;--judge-miss:#ff9fb6;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-clear-block { display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 0; padding: 6px 0 0; }\n.ds-clear-block h2 { margin: 0; color: var(--muted); font-size: .73rem; font-weight: 700; }\n\n.ds-gauge { position: relative; width: 16px; flex: 1; border: 2px solid #334f67; border-radius: 3px; background: #152235; }\n.ds-gauge-fill { position: absolute; inset: 0; border-radius: inherit; transform-origin: bottom; transform: scaleY(.5); background: var(--blue-strong); }\n.ds-gauge-target { position: absolute; left: -3px; right: -3px; bottom: 70%; height: 2px; border-inline: 2px solid #263d50; background: var(--ink); }\n.ds-gauge.ds-is-clear .ds-gauge-fill { background: var(--blue); }\n.ds-gauge {height:100px;min-height:100px;}"
     },
     {
       "name": "FX bar pair",
@@ -333,7 +433,7 @@
       "refersTo": "fx-indicator",
       "description": "The held side lights in ice blue below the hit line.",
       "html": "<div class=\"ds-fx-sample\"><div class=\"ds-fx-indicators\"><span class=\"ds-is-held\">FX-L</span><span>FX-R</span></div></div>",
-      "css": ".ds-fx-sample{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--bad:#ffb2bd;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-fx-indicators { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 0 9px; }\n.ds-fx-indicators span { width: 100%; min-height: 30px; padding-top: 6px; border-top: 2px solid #40506a; color: var(--muted); background: #111a28; text-align: center; font-size: .73rem; font-weight: 700; letter-spacing: .06em; }\n.ds-fx-indicators span.ds-is-held { color: #102038; background: var(--blue); border-color: #d5efff; }\n.ds-fx-sample { position: relative; min-height: 30px; } .ds-fx-indicators span { box-sizing: border-box; }"
+      "css": ".ds-fx-sample{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--fx-note:#ed8327;--fx-cue:#ffba70;--judge-perfect:#a3e6ff;--judge-great:#ffd687;--judge-good:#b0df8e;--judge-wrong-fx:#dfbcff;--judge-miss:#ff9fb6;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-fx-indicators { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 0 9px; }\n.ds-fx-indicators span { width: 100%; min-height: 30px; padding-top: 6px; border-top: 2px solid #40506a; color: var(--muted); background: #111a28; text-align: center; font-size: .73rem; font-weight: 700; letter-spacing: .06em; }\n.ds-fx-indicators span.ds-is-held { color: #301c0e; background: var(--fx-cue); border-color: #ffe0bc; }\n.ds-fx-sample { position: relative; min-height: 30px; } .ds-fx-indicators span { box-sizing: border-box; }"
     },
     {
       "name": "Track cover",
@@ -341,37 +441,37 @@
       "refersTo": "cover",
       "description": "Four skewed bars introduce the palette of the track.",
       "html": "<div class=\"ds-cover\" aria-hidden=\"true\"><span></span><span></span><span></span><span></span></div>",
-      "css": ".ds-cover{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--bad:#ffb2bd;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-cover { display: grid; align-items: end; grid-template-columns: repeat(4, 1fr); gap: 8%; width: min(100%, 166px); aspect-ratio: 1; padding: 19% 13% 16%; overflow: hidden; background: linear-gradient(145deg, var(--cover-mid), var(--cover-dark) 70%); border: 1px solid #3f6280; border-radius: 4px; }\n.ds-cover span { transform: skewY(-18deg); background: var(--cover-light); height: 72%; box-shadow: 2px 5px 7px #090f24a8; }\n.ds-cover span:nth-child(2) { height: 100%; background: var(--cover-accent); }\n.ds-cover span:nth-child(3) { height: 61%; background: var(--cover-accent); }\n.ds-cover span:nth-child(4) { height: 88%; }\n.ds-cover { box-sizing: border-box; width: 116px; padding: 22px 15px 18px; }"
+      "css": ".ds-cover{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--fx-note:#ed8327;--fx-cue:#ffba70;--judge-perfect:#a3e6ff;--judge-great:#ffd687;--judge-good:#b0df8e;--judge-wrong-fx:#dfbcff;--judge-miss:#ff9fb6;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-cover { display: grid; align-items: end; grid-template-columns: repeat(4, 1fr); gap: 8%; width: min(100%, 166px); aspect-ratio: 1; padding: 19% 13% 16%; overflow: hidden; background: linear-gradient(145deg, var(--cover-mid), var(--cover-dark) 70%); border: 1px solid #3f6280; border-radius: 4px; }\n.ds-cover span { transform: skewY(-18deg); background: var(--cover-light); height: 72%; box-shadow: 2px 5px 7px #090f24a8; }\n.ds-cover span:nth-child(2) { height: 100%; background: var(--cover-accent); }\n.ds-cover span:nth-child(3) { height: 61%; background: var(--cover-accent); }\n.ds-cover span:nth-child(4) { height: 88%; }\n.ds-cover { box-sizing: border-box; width: 116px; padding: 22px 15px 18px; }"
     },
     {
       "name": "Playfield",
       "kind": "custom",
       "refersTo": "stage",
-      "description": "The rim, divider-free lane surface, combo and timing line.",
-      "html": "<section class=\"ds-stage\" aria-label=\"Four-lane playfield\"><div class=\"ds-combo-display\"><span>Combo</span><strong>12</strong></div><div class=\"ds-highway\"><div class=\"ds-lane-grid\"></div><div class=\"ds-hit-line\"></div><i class=\"ds-note\" style=\"--lane:0;top:100px\"></i><i class=\"ds-note ds-shifted\" style=\"--lane:2;top:125px\"></i></div></section>",
-      "css": ".ds-stage{--ground:#11151f;--field:#090e16;--raised:#1d2635;--line:#303a4b;--ink:#f2f6ff;--muted:#a4b2c8;--quiet:#8193af;--blue:#96d9ff;--blue-strong:#5ca9e7;--bad:#ffb2bd;--cover-light:#dceeff;--cover-accent:#8dd6ff;--cover-mid:#2c5c82;--cover-dark:#11213a;--display-font:\"Barlow Semi Condensed\", Bahnschrift, 'Segoe UI', sans-serif;font-family:Bahnschrift, 'Segoe UI', sans-serif;color:var(--ink);color-scheme:dark;}\n.ds-stage { position: relative; min-width: 0; background: var(--field); border: 2px solid #90abc6; border-radius: 8px; overflow: hidden; isolation: isolate; }\n.ds-stage::after { content: ''; position: absolute; z-index: 2; inset: 2px; border: 1px solid #41566e; border-radius: 4px; pointer-events: none; }\n.ds-highway { --hit-floor: 64px; position: absolute; inset: 0; overflow: hidden; }\n.ds-lane-grid, .ds-beat-grid, .ds-notes { position: absolute; inset: 0; pointer-events: none; }\n.ds-lane-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: linear-gradient(#151e2e 0%, #0e1623 64%, #101a28 100%); }\n.ds-hit-line { position: absolute; inset: auto 0 calc(var(--hit-floor) - 1px); height: 2px; background: #e6eeff; box-shadow: 0 2px 11px #9cbde47d; }\n.ds-note { position: absolute; top: 0; left: calc(var(--lane) * 25% + 9px); width: calc(25% - 18px); height: 12px; border-radius: 2px; background: var(--ink); border-bottom: 3px solid #9da9c0; }\n.ds-note.ds-shifted { height: 15px; border-bottom-color: #529ccd; background: var(--blue); }\n.ds-note.ds-shifted::after { content: ''; position: absolute; inset: 3px 5px auto; height: 1px; background: #d9f1ff; }\n.ds-combo-display { position: absolute; z-index: 2; inset: 16px 0 auto; text-align: center; pointer-events: none; text-shadow: 0 2px 5px #080e19, 0 3px 12px #080e19; }\n.ds-combo-display span { display: block; color: var(--muted); font-size: .75rem; line-height: 1; font-weight: 700; letter-spacing: .045em; }\n.ds-combo-display strong { font-family: var(--display-font); font-size: clamp(1.45rem, 3.4vw, 2.65rem); font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }\n.ds-stage { height: 215px; } .ds-note { box-sizing: border-box; }"
+      "description": "A fixed playfield with one continuous steel frame and an integrated clear gauge.",
+      "html": "<div class=\"ds-stage-frame\"><section class=\"ds-stage\" aria-label=\"Four-lane playfield\"><div class=\"ds-combo-display\"><span>Combo</span><strong>12</strong></div><div class=\"ds-highway\"><div class=\"ds-lane-grid\"></div><div class=\"ds-hit-line\"></div><i class=\"ds-note\" style=\"--lane:0;top:72px\"></i><i class=\"ds-note ds-shifted\" style=\"--lane:2;top:89px\"></i><div class=\"ds-hit-feedback\" data-judgment=\"perfect\">Perfect<div class=\"ds-hit-timing\" data-timing=\"fast\">Fast</div></div></div></section><div class=\"ds-clear-block\"><h2>Clear</h2><div class=\"ds-gauge\"><span class=\"ds-gauge-fill\"></span><span class=\"ds-gauge-target\"></span></div><span class=\"ds-gauge-value\">50%</span></div></div>",
+      "css": ".ds-stage-frame{--field:#090e16;--ink:#f2f6ff;--muted:#a4b2c8;--blue:#96d9ff;--blue-strong:#5ca9e7;--fx-note:#ed8327;--fx-cue:#ffba70;--judge-perfect:#a3e6ff;--judge-great:#ffd687;--judge-good:#b0df8e;--judge-wrong-fx:#dfbcff;--judge-miss:#ff9fb6;--display-font:\"Barlow Semi Condensed\",Bahnschrift,sans-serif;}\n.ds-stage-frame {display:grid;grid-template-columns:minmax(0,1fr) 34px;height:225px;border-radius:5px;background:linear-gradient(100deg,#a7bac4,#e1e9ed 38%,#c1cdd6 70%,#879eaf);}\n.ds-stage {\n  position: relative;\n  min-width: 0;\n  border: 1px solid #6585a0;\n  border-right: 0;\n  border-radius: 5px 0 0 5px;\n  overflow: hidden;\n  isolation: isolate;\n}\n.ds-stage::after { content: ''; position: absolute; z-index: 2; inset: 2px 0 2px 2px; border: 1px solid #eff8ff80; border-right: 0; border-radius: 3px 0 0 3px; pointer-events: none; }\n.ds-highway { --hit-floor: 64px; position: absolute; inset: 7px 10px 10px; overflow: hidden; background: var(--field); border: 1px solid #142b40; }\n.ds-lane-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: linear-gradient(#090d14 0%, #0d121a 66%, #172a38 86%, #101820 100%); }\n.ds-hit-line { position: absolute; inset: auto 0 calc(var(--hit-floor) - 4px); height: 8px; border-block: 1px solid #153952; background: #adf0ff; box-shadow: 0 2px 12px #79d0ff88; }\n.ds-note {\n  position: absolute;\n  top: 0;\n  left: calc(var(--lane) * 25% + 9px);\n  width: calc(25% - 18px);\n  height: 30px;\n  border: 1px solid #d1ddeb;\n  border-bottom: 4px solid #9da9c0;\n  border-radius: 3px;\n  background: linear-gradient(#f6f9ff, var(--ink));\n}\n.ds-note.ds-shifted { height: 35px; border-color: #ffd199; border-bottom-color: #ac541a; background: linear-gradient(#ffae54, var(--fx-note)); }\n.ds-note.ds-shifted::after { content: ''; position: absolute; left: 50%; top: 50%; width: clamp(10px, 16%, 22px); height: 5px; transform: translate(-50%, -50%); border-radius: 2px; background: #6e330f; }\n.ds-combo-display { position: absolute; z-index: 2; inset: 23% 0 auto; translate: 0 -50%; color: #c4eadc; font-family: var(--display-font); text-align: center; pointer-events: none; text-shadow: 0 2px 5px #080e19, 0 3px 12px #080e19; }\n.ds-combo-display span { display: block; color: var(--ink); font-size: .85rem; line-height: 1; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }\n.ds-combo-display strong { display: inline-block; font-size: 5rem; font-weight: 800; line-height: .95; font-variant-numeric: tabular-nums; letter-spacing: -.02em; transform-origin: center bottom; }\n.ds-hit-feedback { position: absolute; inset: 70.5% 0 auto; translate: 0 -50%; pointer-events: none; z-index: 1; text-align: center; color: var(--judgment-color, var(--ink)); font-family: var(--display-font); font-size: 2.15rem; font-weight: 800; line-height: 1; letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 2px 5px #080e19, 0 3px 13px #080e19; }\n.ds-hit-timing { min-height: 1em; margin-top: 4px; color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .12em; }\n.ds-hit-timing[data-timing=\"fast\"] { color: var(--blue); }\n[data-judgment=\"perfect\"] { --judgment-color: var(--judge-perfect); }\n.ds-clear-block { display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 0; padding: 118px 5px 12px 2px; border: 1px solid #6585a0; border-left: 0; border-radius: 0 5px 5px 0; }\n.ds-clear-block h2 { margin: 0; color: #172737; font-size: .73rem; font-weight: 750; }\n.ds-gauge { position: relative; width: 16px; flex: 1; border: 2px solid #334f67; border-radius: 3px; background: #152235; }\n.ds-gauge-fill { position: absolute; inset: 0; border-radius: inherit; transform-origin: bottom; transform: scaleY(.5); background: var(--blue-strong); }\n.ds-gauge-target { position: absolute; left: -3px; right: -3px; bottom: 70%; height: 2px; border-inline: 2px solid #263d50; background: var(--ink); }\n.ds-gauge-value { margin: 0; color: #172737; font-size: .89rem; font-weight: 760; font-variant-numeric: tabular-nums; }\n.ds-highway {--hit-floor:24px;}\n.ds-lane-grid {position:absolute;inset:0;}\n.ds-note {box-sizing:border-box;}\n.ds-combo-display strong {font-size:2.5rem;}\n.ds-hit-feedback {font-size:1rem;}\n.ds-hit-timing {font-size:.62rem;}\n.ds-clear-block {padding-top:38px;}"
     }
   ],
   "narrative": {
     "northStar": "Arcade Cabinet",
-    "overview": "A tall, framed highway anchors the screen. Four equal lanes share a continuous navy surface, and shallow white and blue bars give the playfield its rhythm. A single bright hit line sets the timing reference.\n\nThe track supplies the color of the room around the highway. Muted labels and thin rules keep the surrounding controls and readouts easy to scan, and bold condensed numerals give the live score and combo a clear silhouette.",
+    "overview": "A tall, fixed-size highway anchors the screen. Four equal lanes share a continuous charcoal surface, and thick white and orange bars give the playfield its rhythm. A raised steel frame surrounds the field and extends around the clear gauge.\n\nThe track supplies a muted tint to the room around the highway. Compact framed song and judgment panels leave open space for conspicuous FX warnings. Bold condensed numerals give the live score and combo a clear silhouette.",
     "keyCharacteristics": [
-      "Full-height framed highway with one timing line.",
-      "White plain notes and ice-blue FX notes.",
-      "Track-colored ambient light behind the cabinet.",
+      "Fixed-size steel-framed highway with one timing line.",
+      "White plain notes and orange FX notes with a center dash.",
+      "Muted track-colored ambient light behind the cabinet.",
       "Condensed, tabular score and combo readouts."
     ],
     "rules": [
       {
         "name": "The Shared FX Color Rule",
-        "body": "Use ice blue for modified notes on both sides. Lane position and the matching FX bar identify the hand.",
+        "body": "Use orange for modified notes on both sides. The center dash distinguishes the note type. Lane position and the matching warning rail identify the hand.",
         "section": "colors"
       }
     ],
     "dos": [
       "Do keep the clear gauge immediately beside the playfield and its threshold at 70%.",
-      "Do keep combo centered at the top of the highway and judgments above the hit line.",
-      "Do use the shared ice-blue accent for the FX notes on either hand."
+      "Do align combo and judgment around the upper quarter and lower third of the highway.",
+      "Do use the shared orange accent for the FX notes on either hand."
     ],
     "donts": [
       "Don't add lane dividers, a note legend, or printed key labels in the highway.",
@@ -381,6 +481,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "3ca92b2b095015a6873f67f752a1595d770978c354bf60b6ff671c9911adf376"
+    "digest": "e6172556c5f8d1e8589f354e4aaed50ec62ccd3177c8d1dff301b0d127c64c1e"
   }
 }

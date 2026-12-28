@@ -10,11 +10,12 @@ export const DEFAULT_BINDINGS = {
 };
 
 const windows = [
-  { label: 'Perfect', seconds: 0.04, points: 1000 },
-  { label: 'Great', seconds: 0.08, points: 700 },
-  { label: 'Good', seconds: 0.12, points: 350 },
+  { label: 'Perfect', seconds: 0.045, points: 1000 },
+  { label: 'Great', seconds: 0.09, points: 700 },
+  { label: 'Good', seconds: 0.135, points: 350 },
 ];
 const hitWindow = windows.at(-1).seconds;
+const centeredWindow = 0.005;
 export const CLEAR_TARGET = 70;
 export const START_GAUGE = 50;
 const gaugeDelta = { Perfect: 2, Great: 1.4, Good: 0.6, Miss: -5, 'Wrong FX': -5 };
@@ -49,7 +50,7 @@ export class GameRun {
     let bestDistance = Infinity;
     for (let i = this.nextMiss; i < this.notes.length; i += 1) {
       const note = this.notes[i];
-      if (note.time > time + hitWindow) break;
+      if (time < note.time - hitWindow) break;
       if (note.played || note.lane !== lane) continue;
 
       const distance = Math.abs(note.time - time);
@@ -64,7 +65,9 @@ export class GameRun {
       return this.record(candidate, 'Wrong FX', 0, time);
     }
 
-    const judgment = windows.find((window) => bestDistance <= window.seconds) ?? windows.at(-1);
+    const judgment = windows.find(({ seconds }) =>
+      time >= candidate.time - seconds && time <= candidate.time + seconds,
+    );
     return this.record(candidate, judgment.label, judgment.points, time);
   }
 
@@ -75,7 +78,7 @@ export class GameRun {
   advance(time) {
     while (this.nextMiss < this.notes.length) {
       const note = this.notes[this.nextMiss];
-      if (note.time >= time - hitWindow) break;
+      if (time <= note.time + hitWindow) break;
       this.nextMiss += 1;
       if (!note.played) this.record(note, 'Miss', 0, time);
     }
@@ -90,7 +93,10 @@ export class GameRun {
     this.bestCombo = Math.max(this.bestCombo, this.combo);
     const nextGauge = Math.round((this.gauge + gaugeDelta[label]) * 10) / 10;
     this.gauge = Math.min(100, Math.max(0, nextGauge));
-    this.feedback = { label, lane: note.lane, points, time };
+    let timing = null;
+    if (points > 0 && time < note.time - centeredWindow) timing = 'Fast';
+    if (points > 0 && time > note.time + centeredWindow) timing = 'Late';
+    this.feedback = { label, lane: note.lane, points, time, timing };
     return this.feedback;
   }
 

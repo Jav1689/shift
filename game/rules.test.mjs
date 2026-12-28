@@ -53,6 +53,30 @@ test('the modifier must still be held for a shifted note and released for a plai
   assert.equal(run.press('D', 2).label, 'Wrong FX');
 });
 
+test('judgment windows include both boundaries and report the direction of a timed hit', () => {
+  const time = 31.5;
+  const cases = [
+    [0.045, 'Perfect'],
+    [0.046, 'Great'],
+    [0.09, 'Great'],
+    [0.091, 'Good'],
+    [0.135, 'Good'],
+    [0.136, undefined],
+  ];
+  for (const [offset, expected] of cases) {
+    for (const direction of [-1, 1]) {
+      const run = new GameRun([{ time, lane: 0, shifted: false }]);
+      const hit = run.press('A', time + direction * offset);
+      assert.equal(hit?.label, expected);
+      assert.equal(hit?.timing, expected && (direction < 0 ? 'Fast' : 'Late'));
+    }
+  }
+  const centered = new GameRun([{ time, lane: 0, shifted: false }]);
+  assert.equal(centered.press('A', time + 0.005).timing, null);
+  const shifted = new GameRun([{ time, lane: 0, shifted: true }]);
+  assert.equal(shifted.press('A', time - 0.05).timing, null);
+});
+
 test('the practice chart contains all eight note types and can be played through', () => {
   const noteTypes = new Set(practiceChart.map(({ lane, shifted }) => `${lane}:${shifted}`));
   const run = new GameRun(practiceChart);

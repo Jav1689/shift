@@ -13,11 +13,11 @@ Mode: Experience. The first browser build is a single full-height desktop playfi
 
 **THESIS** — Four high-contrast lanes expose eight note types. Center attention on a single hit line, with blue bars reserved for either hand's modified notes.
 
-**OWN-WORLD** — Dark navy arcade panels, a visible playfield rim, white normal notes, ice-blue modified notes, tabular scores, and a softly moving background derived from the brighter practice cover.
+**OWN-WORLD** — Charcoal arcade panels, a pale continuous playfield frame with an integrated gauge, white plain notes, orange FX notes with a centered dash, tabular scores, and subtle light drawn from the track cover.
 
 **STORY** — Read the track at left, start a short practice run, follow descending bars, and read judgments at right. FX indicators brighten only on their own sides while held.
 
-**FIRST VIEWPORT** — Extend the divider-free four-lane highway almost from top to bottom. Keep cover and track facts on the left, a vertical clear gauge beside the right rim, and score and breakdown beyond it. Keep combo centered at the top and judgment above the hit line. Put Start Practice below the track facts and key names in Controls.
+**FIRST VIEWPORT** — Hold the divider-free highway at 512 × 840px. Place the song and score panels near opposite desktop edges so full-height FX warnings have space. Place combo in the upper quarter only during a recent streak, and judgment about seven-tenths down the field. Put scroll speed with the song controls and key names in Controls.
 
 **FORM** — User-selected category standard with the confirmed playfield edits. Code-led from the arcade preview. seed:a626d6b881700b4a.
 

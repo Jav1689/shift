@@ -10,7 +10,13 @@ colors:
   muted: "#a4b2c8"
   blue: "#96d9ff"
   blue-strong: "#5ca9e7"
-  bad: "#ffb2bd"
+  fx-note: "#ed8327"
+  fx-cue: "#ffba70"
+  judge-perfect: "#a3e6ff"
+  judge-great: "#ffd687"
+  judge-good: "#b0df8e"
+  judge-wrong-fx: "#dfbcff"
+  judge-miss: "#ff9fb6"
   cover-light: "#dceeff"
   cover-accent: "#8dd6ff"
   cover-mid: "#2c5c82"
@@ -18,21 +24,22 @@ colors:
 typography:
   wordmark:
     fontFamily: "Barlow Semi Condensed, Bahnschrift, Segoe UI, sans-serif"
-    fontSize: "clamp(2rem, 3.5vw, 3.15rem)"
+    fontSize: "clamp(3.6rem, 10vw, 5.8rem)"
     fontWeight: 800
     lineHeight: 0.9
     letterSpacing: "-0.035em"
   score:
     fontFamily: "Barlow Semi Condensed, Bahnschrift, Segoe UI, sans-serif"
-    fontSize: "clamp(1.9rem, 4vw, 3.6rem)"
+    fontSize: "clamp(1.9rem, 3.6vw, 3.6rem)"
     fontWeight: 700
     lineHeight: 1
     letterSpacing: "-0.025em"
   combo:
     fontFamily: "Barlow Semi Condensed, Bahnschrift, Segoe UI, sans-serif"
-    fontSize: "clamp(1.45rem, 3.4vw, 2.65rem)"
-    fontWeight: 700
-    lineHeight: 1.05
+    fontSize: "5rem"
+    fontWeight: 800
+    lineHeight: 0.95
+    letterSpacing: "-0.02em"
   track-title:
     fontFamily: "Bahnschrift, Segoe UI, sans-serif"
     fontSize: "clamp(1.2rem, 2vw, 1.65rem)"
@@ -46,10 +53,10 @@ typography:
     fontFamily: "Bahnschrift, Segoe UI, sans-serif"
     fontSize: "0.86rem"
 rounded:
-  note: "2px"
+  note: "3px"
   inset: "4px"
   control: "5px"
-  stage: "8px"
+  stage: "5px"
   dialog: "10px"
 spacing:
   pair: "8px"
@@ -87,11 +94,11 @@ components:
   note:
     backgroundColor: "{colors.ink}"
     rounded: "{rounded.note}"
-    height: "12px"
+    height: "30px"
   note-shifted:
-    backgroundColor: "{colors.blue}"
+    backgroundColor: "{colors.fx-note}"
     rounded: "{rounded.note}"
-    height: "15px"
+    height: "35px"
   stage:
     backgroundColor: "{colors.field}"
     rounded: "{rounded.stage}"
@@ -118,27 +125,28 @@ components:
 
 **Creative North Star: "Arcade Cabinet"**
 
-A tall, framed highway anchors the screen. Four equal lanes share a continuous navy surface, and shallow white and blue bars give the playfield its rhythm. A single bright hit line sets the timing reference.
+A tall, fixed-size highway anchors the screen. Four equal lanes share a continuous charcoal surface, and thick white and orange bars give the playfield its rhythm. A raised steel frame surrounds the field and extends around the clear gauge.
 
-The track supplies the color of the room around the highway. Muted labels and thin rules keep the surrounding controls and readouts easy to scan, and bold condensed numerals give the live score and combo a clear silhouette.
+The track supplies a muted tint to the room around the highway. Compact framed song and judgment panels leave open space for conspicuous FX warnings. Bold condensed numerals give the live score and combo a clear silhouette.
 
 **Key Characteristics**
 
-- Full-height framed highway with one timing line.
-- White plain notes and ice-blue FX notes.
-- Track-colored ambient light behind the cabinet.
+- Fixed-size steel-framed highway with one timing line.
+- White plain notes and orange FX notes with a center dash.
+- Muted track-colored ambient light behind the cabinet.
 - Condensed, tabular score and combo readouts.
 
 ## Colors
 
 ### Primary
 
-- **Ice blue** is the accent for modified notes, held FX, positive live feedback, progress, focus and the practice action.
+- **Ice blue** accents progress, focus and the practice action.
+- **FX orange** colors modified notes, and lighter orange colors the matching held indicators and warning rails.
 - **Gauge blue** carries the meter below its clear threshold. Ice blue takes over once the run clears.
 
 ### Secondary
 
-- **Error pink** marks misses and wrong-FX judgments in the playfield and recent breakdown rows.
+- **Judgment colors** match across the live text and breakdown. Perfect is icy cyan, Great is gold, Good is green, Wrong FX is lavender, and Miss is rose.
 - **Cover light, accent, mid and dark** form the cover palette. The accent, mid and dark values also tint the surrounding page.
 
 ### Neutral
@@ -146,21 +154,21 @@ The track supplies the color of the room around the highway. Muted labels and th
 - **Ground, field and raised** are the cabinet base, stage base and raised control fill.
 - **Ink, muted and line** carry notes and primary text, secondary labels and structural rules.
 
-**The Shared FX Color Rule.** Use ice blue for modified notes on both sides. Lane position and the matching FX bar identify the hand.
+**The Shared FX Color Rule.** Use orange for modified notes on both sides. The center dash distinguishes the note type. Lane position and the matching warning rail identify the hand.
 
 ## Typography
 
 Barlow Semi Condensed is self-hosted at weights 700 and 800 for the wordmark and live numerals. Bahnschrift, with Segoe UI as fallback, carries track titles, interface copy and labels.
 
-- **Wordmark** uses the 800 weight, tight tracking and a 0.9 line height.
-- **Score and combo** use weight 700 and tabular digits so the readouts retain their alignment as values change.
+- **Wordmark** uses weight 800, tight tracking and a 0.9 line height on the main menu.
+- **Score and combo** use tabular digits so the readouts retain their alignment as values change. The score uses weight 700. The combo uses a larger mint number at weight 800 beneath a compact uppercase label.
 - **Track title** uses a fluid bold ramp. Actions use 0.92rem type, and track fact labels use 0.86rem.
 
 ## Layout
 
-The cabinet tops out at 1420px. On desktop, the track and controls sit left of the stage. The stage and gauge share a sticky play area with a 12px inset at each end of the viewport, a 47px gauge column and an 8px gap. Score and judgments sit on the outside right.
+The cabinet spans the desktop. The stage is fixed at 512 × 840px, with a 41px clear-gauge rail attached to its right edge. The song and controls sit near the left edge, and the score and judgments sit near the right edge, leaving open margins for the warning rails.
 
-At 850px and below, the scoreboard moves underneath the track to the left of the stage. At 490px and below, the order is compact track strip, play area, then a two-column scoreboard. The gauge column narrows to 30px and stays alongside the stage.
+At 1020px and below, the scoreboard moves beneath the track and the FX cues sit along the edge of the field. At 760px and below, the order is compact track strip, play area, then scoreboard. A narrow viewport can scroll the play area horizontally without resizing its lanes.
 
 ## Elevation & Depth
 
@@ -168,30 +176,31 @@ Depth comes from the track-lit backdrop, the double rim and small shadows tied t
 
 **Shadow Vocabulary**
 
-- Hit line glow (`0 2px 11px #9cbde47d`) marks the timing reference.
+- The 8px cyan judgment line has a dark edge and a glow (`0 2px 12px #79d0ff88`) to mark the timing reference.
 - Inset lane light distinguishes a held FX, a pressed lane and the two states together.
 - Dark readout shadows hold combo and judgment text over moving notes.
 
 ## Shapes
 
-The 8px outer stage radius surrounds a 4px inset rim. Notes use 2px corners, controls use 5px corners, and the modal uses a 10px radius. Keep note bars wider than they are tall. A modified bar gains height and a single thin highlight.
+The steel frame uses 5px outer corners. Notes use 3px corners, controls use 5px corners, and the modal uses a 10px radius. A modified bar is taller and has a short, dark dash centered within its uninterrupted face.
 
 ## Components
 
-- **Playfield.** The stage has a continuous navy gradient, a 2px outer rim and a 1px inset rim. Center the combo at the top. Anchor the 2px hit line to the bottom of the highway and place judgments above it. Pair the FX status bars below the line, with the held side filled in blue.
-- **Clear gauge.** A slim vertical meter fills from the bottom. An ink tick marks 70%, with the current percentage below the bar. The compact layout drops the number beside the tick and retains the marker.
-- **Track cover.** The square has four skewed bars over a diagonal two-stop gradient. Use its palette for the backdrop.
-- **Score and breakdown.** Pair the large score with a ruled accuracy block. Judgment rows use baseline-aligned labels and counts. The most recent judgment takes ice blue or error pink.
+- **Playfield.** The field has a charcoal gradient, pale rails, four receptors, and a bright cyan judgment line. Center the combo at 23% of the field and hide it a second after the last successful hit or when the combo breaks. Place the judgment at about 70% of the field, with a smaller Fast or Late caption underneath. A successful hit briefly brightens its lane. Combo and judgment text react briefly to new hits, and a soft background streak marks each 100-combo milestone. An orange gradient pulses outward from the matching edge whenever an FX note is approaching, including while its key is held. Reduced motion keeps the warnings steady.
+- **Clear gauge.** A slim vertical meter fills from the bottom within the right rail. A tick marks 70%, with the current percentage below the bar.
+- **Song panel.** The compact framed panel pairs the square cover with title, artist, tempo and the four-key mode. Scroll speed shows the 1.0–40.0 speed value and its travel time in milliseconds.
+- **Score and breakdown.** A framed panel holds the large score, color-coded judgment rows, and an accuracy total. Judgment labels and the live readout use the same colors.
 - **Actions.** The primary practice button is blue. Secondary actions use a raised navy fill and outline, and the metronome is a quiet text toggle. Shared controls use 42px minimum height by default and a 2px ice-blue focus outline. Hover brightens their assigned fill or text. Disabled buttons drop to 55% opacity.
 - **Controls dialog.** The dialog uses a dim backdrop, a thin border and 24px inner padding. The binding map places A through D in a four-column row, then spans each FX button across its two lanes. A held or listening binding gains an ice-blue border and label.
+- **Main menu and results.** These screens center a single framed panel against the cabinet backdrop. The menu leads to First Shift or Controls. Results show clear status, score and run stats, then reuse the playfield’s color-coded judgment rows.
 
 ## Do's and Don'ts
 
 ### Do
 
 - **Do** keep the clear gauge immediately beside the playfield and its threshold at 70%.
-- **Do** keep combo centered at the top of the highway and judgments above the hit line.
-- **Do** use the shared ice-blue accent for the FX notes on either hand.
+- **Do** align combo and judgment around the upper quarter and lower third of the highway.
+- **Do** use the shared orange accent for the FX notes on either hand.
 
 ### Don't
 
