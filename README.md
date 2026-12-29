@@ -33,16 +33,6 @@ Song select shows the ten best finished runs for the selected chart, ordered by 
 
 Choose **Start** to browse songs. Search by title, artist, or album. Hover over a song or move through the list with the arrow keys to preview its available audio, then press Enter to play the chart. The selected track's details and local leaderboard are on the left. **Settings** controls menu and preview volume.
 
-**At the Speed of Light** by Dimrain47 is the first selection. Choose your local copy to preview it and play the chart. Shift also recognizes a filename such as `Dimrain47 - At the Speed of Light.mp3` in `local-audio/` or `local-songs/`. [Track and license](https://www.newgrounds.com/audio/listen/467339)
-
-When running the local server below, drop audio files directly into `local-songs/` in the project. Shift checks that folder when you open song select or return to the tab. Names such as `Dimrain47 - At the Speed of Light.mp3` or `Camellia - Flamewall.mp3` match the existing entries. Other files appear as preview-only songs. Git excludes this folder.
-
-The list also includes Camellia’s ten *Tera I/O* tracks and First Shift, the metronome practice chart. The local preview accepts recordings from `local-audio/tera-io/`. Use **Import audio files** to match multiple files by title or attach a file to the selected song. [Album credits](https://cametek.bandcamp.com/album/tera-i-o)
-
-All ten *Tera I/O* tracks and **At the Speed of Light** have full-length Shift charts. The displayed estimates range from 3.20★ to 3.35★ when measured as osu!mania 4K tap charts. Shift adds sustained left, right, and dual FX passages. Select **Original 3★ chart** for **Flamewall** to play that version and see its scores.
-
-Side warnings begin 1.15 seconds before an upcoming shifted note. Hold the indicated FX key through each orange-note passage.
-
 ## Run locally
 
 Serve the repository root and open [http://localhost:8000](http://localhost:8000).
