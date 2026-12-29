@@ -24,11 +24,42 @@
           <button type="button" class="start-button" id="open-practice">Play practice</button>
           <button type="button" class="secondary-button" id="menu-controls" aria-haspopup="dialog">Controls</button>
         </div>
+        <button type="button" class="secondary-button menu-album" id="open-tera">Tera I/O <span>Camellia · 10 tracks</span></button>
       </section>
     </main>
 
-    <main class="cabinet" id="playfield-screen" aria-label="Shift practice" hidden>
-      <section class="track" aria-label="Practice track">
+    <main class="shell-screen" id="tera-album" aria-labelledby="tera-title" hidden>
+      <section class="screen-panel album-panel">
+        <button type="button" class="menu-back" id="tera-menu">Main menu</button>
+        <header class="album-header">
+          <div>
+            <h1 id="tera-title" tabindex="-1">Tera I/O</h1>
+            <p>Camellia</p>
+          </div>
+          <button type="button" class="secondary-button" id="tera-import-album">Import local album files</button>
+        </header>
+        <input id="tera-album-files" type="file" accept="audio/*,.flac,.m4a,.opus" multiple hidden>
+        <input id="tera-track-file" type="file" accept="audio/*,.flac,.m4a,.opus" hidden>
+        <p class="album-status" id="tera-import-status" role="status"></p>
+        <section class="album-player" aria-labelledby="tera-selected-title">
+          <div class="album-selection">
+            <div>
+              <h2 id="tera-selected-title"></h2>
+              <p class="album-status" id="tera-file-status" role="status"></p>
+            </div>
+            <div class="screen-actions">
+              <button type="button" class="secondary-button" id="tera-import-track">Choose file</button>
+              <button type="button" class="start-button" id="tera-play-chart" hidden disabled>Play chart · ~2★</button>
+            </div>
+          </div>
+          <audio id="tera-audio" controls preload="metadata" aria-labelledby="tera-selected-title" hidden></audio>
+        </section>
+        <ol class="album-tracks" id="tera-tracks" aria-label="Tera I/O tracks"></ol>
+      </section>
+    </main>
+
+    <main class="cabinet" id="playfield-screen" aria-labelledby="track-title" hidden>
+      <section class="track" aria-label="Track">
         <div class="track-info">
           <button type="button" class="menu-back" id="practice-menu">Main menu</button>
           <div class="track-card">
@@ -36,14 +67,14 @@
               <span></span><span></span><span></span><span></span>
             </div>
             <div class="song-meta">
-              <h2>First Shift</h2>
-              <p class="artist">Shift</p>
-              <p class="song-tempo">120 BPM</p>
+              <h2 id="track-title">First Shift</h2>
+              <p class="artist" id="track-artist">Shift</p>
+              <p class="song-tempo" id="track-tempo">120 BPM</p>
             </div>
             <span class="track-mode" aria-label="Four-key mode">4K</span>
           </div>
           <dl class="track-facts">
-            <div><dt>Length</dt><dd>0:32</dd></div>
+            <div><dt>Length</dt><dd id="track-length">0:32</dd></div>
             <div><dt>Notes</dt><dd id="note-count">89</dd></div>
           </dl>
           <button type="button" class="start-button" id="start">Start practice</button>
@@ -128,7 +159,7 @@
         <header class="results-header">
           <div>
             <h1 id="results-title" tabindex="-1">Results</h1>
-            <p>First Shift</p>
+            <p id="result-track">First Shift</p>
           </div>
           <p class="result-status" id="result-status" role="status"></p>
         </header>

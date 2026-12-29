@@ -1,15 +1,20 @@
 import { CLEAR_TARGET, DEFAULT_BINDINGS, FX, GameRun, LANES } from './rules.js';
-import { BEAT_SECONDS, PRACTICE_BEATS, practiceArtwork, practiceChart, practiceSection } from './practice.js';
+import { BEAT_SECONDS, practice } from './practice.js';
+import { flamewall } from './flamewall.js';
 import { INPUTS, keyLabel, loadBindings, saveBindings } from './bindings.js';
 import { PracticeClock } from './clock.js';
 import { MIN_SCROLL_SPEED, MAX_SCROLL_SPEED, loadScrollSpeed, normalizeScrollSpeed, noteTravelSeconds, saveScrollSpeed } from './scroll-speed.js';
+import { setupTeraAlbum } from './tera-album.js';
 
 const fxCueSeconds = 0.9;
-const duration = PRACTICE_BEATS * BEAT_SECONDS;
 const element = (id) => document.getElementById(id);
 const menuScreen = element('main-menu');
 const playfieldScreen = element('playfield-screen');
 const resultsScreen = element('results-screen');
+const teraScreen = element('tera-album');
+const teraAlbum = setupTeraAlbum(teraScreen, (source) => openChart(flamewall, source));
+const playfieldViewport = playfieldScreen.querySelector('.play-scroll');
+const playArea = playfieldViewport.querySelector('.play-area');
 const menuPractice = element('open-practice');
 const start = element('start');
 const sound = element('sound');
@@ -46,7 +51,11 @@ const controlsDialog = element('controls-dialog');
 const bindingGrid = element('binding-grid');
 const bindingStatus = element('binding-status');
 
-let run = new GameRun(practiceChart);
+let chart = practice;
+let audioSource;
+let recording;
+let startAttempt;
+let run = new GameRun(chart.notes);
 let clock;
 let mode = 'ready';
 let muted = false;
@@ -61,7 +70,8 @@ let actionByCode = invertBindings();
 let listeningFor;
 const testingHeld = new Set();
 
-const visibleBeatCount = Math.ceil((noteTravelSeconds(MIN_SCROLL_SPEED) + .25) / BEAT_SECONDS) + 1;
+const shortestBeat = Math.min(practice.beatSeconds, flamewall.beatSeconds);
+const visibleBeatCount = Math.ceil((noteTravelSeconds(MIN_SCROLL_SPEED) + .25) / shortestBeat) + 1;
 const beatLines = Array.from({ length: visibleBeatCount }, () => {
   const line = document.createElement('div');
   line.className = 'beat-line';
@@ -97,6 +107,18 @@ function showPreview() {
 function measurePlayfield() {
   const floor = Number.parseFloat(getComputedStyle(highway).getPropertyValue('--hit-floor'));
   hitY = Math.max(1, highway.clientHeight - floor);
+}
+
+function fitPlayfield() {
+  if (playfieldScreen.hidden) return;
+
+  const { offsetWidth: width, offsetHeight: height } = playArea;
+  const playfieldTop = playfieldViewport.getBoundingClientRect().top + window.scrollY;
+  const bottomPadding = parseFloat(getComputedStyle(playfieldScreen).paddingBottom);
+  const availableHeight = Math.max(1, window.innerHeight - playfieldTop - bottomPadding);
+  const scale = Math.min(1, playfieldViewport.clientWidth / width, availableHeight / height);
+  playfieldViewport.style.setProperty('--play-scale', scale);
+  playfieldViewport.style.setProperty('--fitted-height', `${height * scale}px`);
 }
 
 function setLaneLights(held = run.held) {
@@ -156,11 +178,12 @@ function draw(time) {
     return hitY + (time - target) * pixelsPerSecond;
   }
 
-  const firstBeat = Math.ceil((time - .25) / BEAT_SECONDS);
+  const firstBeat = Math.ceil((time - .25 - chart.beatOffset) / chart.beatSeconds);
   for (const [index, element] of beatLines.entries()) {
     const beat = firstBeat + index;
-    const y = positionAt(beat * BEAT_SECONDS);
-    element.hidden = y < 0 || beat >= PRACTICE_BEATS;
+    const target = chart.beatOffset + beat * chart.beatSeconds;
+    const y = positionAt(target);
+    element.hidden = y < 0 || target >= chart.duration;
     element.classList.toggle('measure', beat % 4 === 0);
     element.style.transform = `translateY(${y}px)`;
   }
@@ -172,12 +195,12 @@ function draw(time) {
     const visible = !note.played && distance <= travelSeconds && distance >= -.15;
     node.hidden = !visible;
     if (visible) node.style.transform = `translateY(calc(${positionAt(note.time)}px - 50%))`;
-    if (!note.played && note.shifted && distance >= 0 && distance <= fxCueSeconds) {
+    if (!note.played && note.shifted && distance >= -.135 && distance <= fxCueSeconds) {
       upcomingFx.add(Math.floor(note.lane / 2));
     }
   }
   for (const [index, warning] of fxWarnings.entries()) {
-    warning.hidden = !upcomingFx.has(index);
+    warning.hidden = !upcomingFx.has(index) && !run.held.has(FX[index]);
   }
 
   const live = run.feedback;
@@ -214,12 +237,12 @@ function draw(time) {
   countdown.hidden = time >= 0;
   if (!countdown.hidden) countdown.textContent = Math.min(4, Math.ceil(-time / BEAT_SECONDS));
 
-  const section = practiceSection(time);
+  const section = chart.section(time);
   if (section.name !== currentPhase) {
     currentPhase = section.name;
     phase.textContent = section.cue;
   }
-  progress.style.transform = `scaleX(${Math.max(0, Math.min(1, time / duration))})`;
+  progress.style.transform = `scaleX(${Math.max(0, Math.min(1, time / chart.duration))})`;
 }
 
 function tick() {
@@ -227,23 +250,44 @@ function tick() {
   const time = clock.time;
   run.advance(time);
   draw(time);
-  if (time >= duration) {
+  if (time >= chart.duration) {
     showResults();
     return;
   }
   frame = requestAnimationFrame(tick);
 }
 
+async function loadRecording(source, signal) {
+  let data;
+  if (typeof source === 'string') {
+    const response = await fetch(source, { signal });
+    if (!response.ok) throw new Error('Local audio is missing');
+    data = await response.arrayBuffer();
+  } else {
+    data = await source.arrayBuffer();
+  }
+  if (signal.aborted) throw signal.reason;
+  return clock.context.decodeAudioData(data);
+}
+
 async function startPractice() {
+  const attempt = new AbortController();
+  startAttempt = attempt;
   mode = 'starting';
   start.disabled = true;
   start.textContent = 'Getting ready…';
   try {
     clock ??= new PracticeClock(new AudioContext());
     await clock.context.resume();
-    if (mode !== 'starting') return;
-    clock.start(muted);
-    run = new GameRun(practiceChart);
+    if (startAttempt !== attempt) return;
+    if (audioSource && !recording) {
+      const decoded = await loadRecording(audioSource, attempt.signal);
+      if (startAttempt !== attempt) return;
+      if (decoded.duration < chart.duration) throw new Error('Audio ends before the chart');
+      recording = decoded;
+    }
+    clock.start(muted, recording, chart.duration);
+    run = new GameRun(chart.notes);
     lastFeedback = undefined;
     currentPhase = '';
     noteElements = run.notes.map(({ lane, shifted }) => makeNote(lane, shifted));
@@ -255,17 +299,27 @@ async function startPractice() {
     updateScore();
     message.hidden = true;
     phase.hidden = false;
-    start.textContent = 'Stop practice';
+    start.textContent = chart === practice ? 'Stop practice' : 'Stop chart';
     mode = 'playing';
     tick();
   } catch {
-    stopPractice('Audio unavailable', 'Try starting again in an active browser tab.');
+    if (startAttempt !== attempt) return;
+    const recovery = audioSource
+      ? 'Return to Tera I/O and choose the full Flamewall audio file.'
+      : 'Try starting again in an active browser tab.';
+    stopPractice('Audio unavailable', recovery);
   } finally {
-    start.disabled = false;
+    if (startAttempt === attempt) {
+      startAttempt = undefined;
+      start.disabled = false;
+    }
   }
 }
 
 function endPractice() {
+  startAttempt?.abort();
+  startAttempt = undefined;
+  start.disabled = false;
   cancelAnimationFrame(frame);
   clock?.stop();
   mode = 'ready';
@@ -279,41 +333,68 @@ function endPractice() {
   for (const warning of fxWarnings) warning.hidden = true;
 }
 
-function stopPractice(title = 'Practice stopped', description = 'Start practice to try again from the beginning.') {
+function stopPractice(title = 'Run stopped', description = 'Start again to play from the beginning.') {
   endPractice();
   message.hidden = false;
   roundTitle.textContent = title;
   practiceTip.textContent = description;
-  start.textContent = 'Restart practice';
+  start.textContent = chart === practice ? 'Restart practice' : 'Restart chart';
   showPreview();
 }
 
 function showScreen(screen, firstFocus) {
-  for (const panel of [menuScreen, playfieldScreen, resultsScreen]) panel.hidden = panel !== screen;
+  for (const panel of [menuScreen, playfieldScreen, resultsScreen, teraScreen]) panel.hidden = panel !== screen;
+  const artwork = screen === playfieldScreen || screen === resultsScreen ? chart.artwork : practice.artwork;
+  for (const [name, color] of Object.entries(artwork)) {
+    document.documentElement.style.setProperty(`--${name}`, color);
+  }
   window.scrollTo(0, 0);
   firstFocus.focus({ preventScroll: true });
 }
 
-function openPractice() {
-  run = new GameRun(practiceChart);
+function applyTrackInfo() {
+  const seconds = Math.floor(chart.duration);
+  element('track-title').textContent = chart.title;
+  element('track-artist').textContent = chart.artist;
+  element('track-tempo').textContent = chart.tempo;
+  element('track-length').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  element('note-count').textContent = chart.notes.length;
+  element('practice-menu').textContent = chart === practice ? 'Main menu' : 'Tera I/O';
+  updateSoundControl();
+}
+
+function openChart(selectedChart, source) {
+  chart = selectedChart;
+  if (audioSource !== source) recording = undefined;
+  audioSource = source;
+  run = new GameRun(chart.notes);
+  applyTrackInfo();
   updateScore();
   for (const row of breakdown.values()) row.classList.remove('is-recent');
   progress.style.transform = 'scaleX(0)';
   message.hidden = false;
   roundTitle.textContent = 'Ready to play';
   practiceTip.textContent = 'Hit notes at the line. Hold the matching FX key before orange notes.';
-  start.textContent = 'Start practice';
+  start.textContent = chart === practice ? 'Start practice' : 'Start chart';
   showPreview();
   showScreen(playfieldScreen, start);
+  fitPlayfield();
 }
 
 function openMenu() {
   if (mode !== 'ready') endPractice();
-  showScreen(menuScreen, menuPractice);
+  const fromAlbum = !teraScreen.hidden;
+  if (fromAlbum) teraAlbum.stop();
+  else if (chart === flamewall) {
+    recording = undefined;
+    audioSource = undefined;
+  }
+  showScreen(menuScreen, fromAlbum ? element('open-tera') : menuPractice);
 }
 
 function showResults() {
   endPractice();
+  element('result-track').textContent = chart.title;
   const status = element('result-status');
   status.textContent = run.cleared ? 'Cleared' : 'Clear missed';
   status.classList.toggle('is-clear', run.cleared);
@@ -435,7 +516,7 @@ window.addEventListener('keyup', (event) => {
 function clearFocus() {
   testingHeld.clear();
   if (controlsDialog.open) updateBindingButtons();
-  if (mode !== 'ready') stopPractice('Practice interrupted', 'Return to this tab and restart when you are ready.');
+  if (mode !== 'ready') stopPractice('Run interrupted', 'Return to this tab and restart when you are ready.');
 }
 
 window.addEventListener('blur', clearFocus);
@@ -450,9 +531,14 @@ start.addEventListener('click', () => {
 sound.addEventListener('click', () => {
   muted = !muted;
   if (clock) clock.muted = muted;
-  sound.textContent = muted ? 'Metronome off' : 'Metronome on';
-  sound.setAttribute('aria-pressed', !muted);
+  updateSoundControl();
 });
+
+function updateSoundControl() {
+  const label = chart === practice ? 'Metronome' : 'Music';
+  sound.textContent = `${label} ${muted ? 'off' : 'on'}`;
+  sound.setAttribute('aria-pressed', !muted);
+}
 
 function updateScrollSpeedControls() {
   scrollSpeedInput.value = scrollSpeed.toFixed(1);
@@ -472,11 +558,22 @@ function changeScrollSpeed(value) {
 slower.addEventListener('click', () => changeScrollSpeed(scrollSpeed - 1));
 faster.addEventListener('click', () => changeScrollSpeed(scrollSpeed + 1));
 scrollSpeedInput.addEventListener('change', () => changeScrollSpeed(scrollSpeedInput.valueAsNumber));
-menuPractice.addEventListener('click', openPractice);
-element('practice-menu').addEventListener('click', openMenu);
+menuPractice.addEventListener('click', () => openChart(practice));
+function openAlbum() {
+  if (mode !== 'ready') endPractice();
+  showScreen(teraScreen, element('tera-title'));
+  void teraAlbum.open();
+}
+
+element('open-tera').addEventListener('click', openAlbum);
+element('tera-menu').addEventListener('click', openMenu);
+element('practice-menu').addEventListener('click', () => {
+  if (chart === practice) openMenu();
+  else openAlbum();
+});
 element('results-menu').addEventListener('click', openMenu);
 element('retry-practice').addEventListener('click', () => {
-  openPractice();
+  openChart(chart, audioSource);
   void startPractice();
 });
 
@@ -506,10 +603,8 @@ element('reset-controls').addEventListener('click', () => {
 });
 
 new ResizeObserver(measurePlayfield).observe(highway);
-for (const [name, color] of Object.entries(practiceArtwork)) {
-  document.documentElement.style.setProperty(`--${name}`, color);
-}
-element('note-count').textContent = practiceChart.length;
+window.addEventListener('resize', fitPlayfield);
+applyTrackInfo();
 updateBindingButtons();
 updateScore();
 updateScrollSpeedControls();

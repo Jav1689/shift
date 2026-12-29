@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULT_BINDINGS, FX, GameRun, LANES } from './rules.js';
 import { practiceChart } from './practice.js';
+import { flamewall } from './flamewall.js';
 
 test('the default layout distinguishes the physical Alt keys', () => {
   assert.deepEqual(DEFAULT_BINDINGS, {
@@ -106,4 +107,32 @@ test('the clear gauge is independent of combo and does not end a practice run', 
   assert.equal(run.cleared, false);
   assert.equal(run.press('A', 13).label, 'Perfect');
   assert.equal(run.gauge, 2);
+});
+
+test('Flamewall is playable with at least 400 ms between changes on each FX side', () => {
+  const run = new GameRun(flamewall.notes);
+  const previousOnSide = [null, null];
+  const previousOnLane = [null, null, null, null];
+
+  for (const note of flamewall.notes) {
+    const { lane, shifted, time } = note;
+    const side = Math.floor(lane / 2);
+    const previous = previousOnSide[side];
+    if (previous && previous.shifted !== shifted) {
+      assert.ok(time - previous.time >= 0.4 - 1e-9, `FX transition at ${time}s`);
+    }
+    if (previousOnLane[lane]) {
+      assert.ok(time - previousOnLane[lane].time >= 0.4 - 1e-9, `Repeated lane at ${time}s`);
+    }
+    previousOnSide[side] = note;
+    previousOnLane[lane] = note;
+
+    if (shifted) run.press(FX[side], time - 0.05);
+    else run.release(FX[side]);
+    assert.equal(run.press(LANES[lane], time)?.label, 'Perfect', `Tap at ${time}s`);
+    run.release(LANES[lane]);
+  }
+
+  assert.equal(run.bestCombo, flamewall.notes.length);
+  assert.equal(run.cleared, true);
 });

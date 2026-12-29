@@ -17,7 +17,7 @@ Mode: Experience. The first browser build is a single full-height desktop playfi
 
 **STORY** — Read the track at left, start a short practice run, follow descending bars, and read judgments at right. FX indicators brighten only on their own sides while held.
 
-**FIRST VIEWPORT** — Hold the divider-free highway at 512 × 840px. Place the song and score panels near opposite desktop edges so full-height FX warnings have space. Place combo in the upper quarter only during a recent streak, and judgment about seven-tenths down the field. Put scroll speed with the song controls and key names in Controls.
+**FIRST VIEWPORT** — Use a 512 × 840px divider-free highway that scales uniformly to fit smaller browser windows. Place the song and score panels near opposite desktop edges so full-height FX warnings have space. Place combo in the upper quarter only during a recent streak, and judgment about seven-tenths down the field. Put scroll speed with the song controls and key names in Controls.
 
 **FORM** — User-selected category standard with the confirmed playfield edits. Code-led from the arcade preview. seed:a626d6b881700b4a.
 

@@ -1,6 +1,6 @@
 import { BEAT_SECONDS, COUNT_IN_BEATS, PRACTICE_BEATS } from './practice.js';
 
-// The click and the chart share one clock, even if a render frame is late.
+// Audio and chart judgments share the output clock, even if a render frame is late.
 export class PracticeClock {
   constructor(context) {
     this.context = context;
@@ -10,10 +10,18 @@ export class PracticeClock {
     this.volume.connect(context.destination);
   }
 
-  start(muted) {
+  start(muted, recording, duration) {
     this.stop();
     this.muted = muted;
     this.startTime = this.context.currentTime + COUNT_IN_BEATS * BEAT_SECONDS + 0.08;
+    if (recording) {
+      const source = this.context.createBufferSource();
+      source.buffer = recording;
+      source.connect(this.volume);
+      source.start(this.startTime, 0, duration);
+      this.recording = source;
+      return;
+    }
     for (let beat = -COUNT_IN_BEATS; beat < PRACTICE_BEATS; beat += 1) {
       this.scheduleClick(this.startTime + beat * BEAT_SECONDS, beat % 4 === 0);
     }
@@ -55,6 +63,11 @@ export class PracticeClock {
   }
 
   stop() {
+    if (this.recording) {
+      this.recording.stop();
+      this.recording.disconnect();
+      this.recording = undefined;
+    }
     for (const click of this.clicks) click.stop();
     this.clicks = [];
   }

@@ -166,9 +166,9 @@ Barlow Semi Condensed is self-hosted at weights 700 and 800 for the wordmark and
 
 ## Layout
 
-The cabinet spans the desktop. The stage is fixed at 512 × 840px, with a 41px clear-gauge rail attached to its right edge. The song and controls sit near the left edge, and the score and judgments sit near the right edge, leaving open margins for the warning rails.
+The cabinet spans the desktop. The stage uses a 512 × 840px reference size, with a 41px clear-gauge rail attached to its right edge. The frame scales as a unit to fit smaller viewports. The song and controls sit near the left edge, and the score and judgments sit near the right edge, leaving open margins for the warning rails.
 
-At 1020px and below, the scoreboard moves beneath the track and the FX cues sit along the edge of the field. At 760px and below, the order is compact track strip, play area, then scoreboard. A narrow viewport can scroll the play area horizontally without resizing its lanes.
+At 1020px and below, the scoreboard moves beneath the track and the FX cues sit along the edge of the field. At 520px and below, the order is compact track strip, play area, then scoreboard. The fit calculation uses the available play area width and browser height.
 
 ## Elevation & Depth
 
@@ -192,7 +192,8 @@ The steel frame uses 5px outer corners. Notes use 3px corners, controls use 5px 
 - **Score and breakdown.** A framed panel holds the large score, color-coded judgment rows, and an accuracy total. Judgment labels and the live readout use the same colors.
 - **Actions.** The primary practice button is blue. Secondary actions use a raised navy fill and outline, and the metronome is a quiet text toggle. Shared controls use 42px minimum height by default and a 2px ice-blue focus outline. Hover brightens their assigned fill or text. Disabled buttons drop to 55% opacity.
 - **Controls dialog.** The dialog uses a dim backdrop, a thin border and 24px inner padding. The binding map places A through D in a four-column row, then spans each FX button across its two lanes. A held or listening binding gains an ice-blue border and label.
-- **Main menu and results.** These screens center a single framed panel against the cabinet backdrop. The menu leads to First Shift or Controls. Results show clear status, score and run stats, then reuse the playfield’s color-coded judgment rows.
+- **Main menu and results.** These screens center a single framed panel against the cabinet backdrop. The menu leads to First Shift, Controls, or the Tera I/O album. Results show clear status, score and run stats, then reuse the playfield’s color-coded judgment rows.
+- **Album.** The Tera I/O panel credits Camellia and shows the ten tracks in release order. The selected track has a bordered row, and playback and file controls stay above the track list.
 
 ## Do's and Don'ts
 

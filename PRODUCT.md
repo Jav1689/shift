@@ -35,7 +35,7 @@ Four lanes carry eight tap-note types. The four BT inputs each play one lane. Ho
 
 ## Brand Commitments
 
-The gameplay screen uses a familiar four-lane arcade layout. The playfield keeps fixed dimensions when the browser window is resized. The song panel and score panel sit near opposite desktop edges, leaving room for the orange FX warning rails. The vertical clear gauge extends the right edge of the playfield frame. Track artwork tints the charcoal backdrop. Orange notes carry a small center dash and require FX. The playfield has no lane divider lines, note legend, or printed key labels. DJMAX RESPECT V and PLATiNA :: LAB set the craft and readability references.
+The gameplay screen uses a familiar four-lane arcade layout. The playfield uses fixed gameplay coordinates and scales as a unit when the browser window is too small to display it at full size. The song panel and score panel sit near opposite desktop edges, leaving room for the orange FX warning rails. The vertical clear gauge extends the right edge of the playfield frame. Track artwork tints the charcoal backdrop. Orange notes carry a small center dash and require FX. The playfield has no lane divider lines, note legend, or printed key labels. DJMAX RESPECT V and PLATiNA :: LAB set the craft and readability references.
 
 ## Product Principles
 

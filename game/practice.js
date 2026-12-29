@@ -44,3 +44,15 @@ export function practiceSection(time) {
   if (time < 24) return { name: 'Right FX', cue: 'Hold FX-R before marked C and D notes.' };
   return { name: 'Both sides', cue: 'Read each side separately. Both FX keys can be held together.' };
 }
+
+export const practice = {
+  title: 'First Shift',
+  artist: 'Shift',
+  tempo: '120 BPM',
+  duration: PRACTICE_BEATS * BEAT_SECONDS,
+  beatOffset: 0,
+  beatSeconds: BEAT_SECONDS,
+  artwork: practiceArtwork,
+  notes: practiceChart,
+  section: practiceSection,
+};
