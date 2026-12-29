@@ -22,3 +22,17 @@ Mode: Experience. The first browser build is a single full-height desktop playfi
 **FORM** — User-selected category standard with the confirmed playfield edits. Code-led from the arcade preview. seed:a626d6b881700b4a.
 
 **FINISH** — "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
+
+## Song selection direction contract
+
+**THESIS** — The current chart and its local ranking sit beside a searchable, scrolling song library. Audio previews follow the selection when a recording is available.
+
+**OWN-WORLD** — Use warm charcoal surfaces, orange selection and play states, tabular levels, and a quiet tint from the selected cover. The track artwork uses Shift's existing geometric shapes.
+
+**STORY** — Search or scroll by title and level, preview with the pointer or keyboard, check local scores for the selected difficulty, and launch from the bottom controls or with Enter.
+
+**FIRST VIEWPORT** — Keep track information and scores on the left, the vertical list on the right, and play controls below both. At narrow widths the list stacks above the details.
+
+**FORM** — seed: none (pinned), "a vertical scrolling menu, with a couple songs, showing its level, alongside other song details".
+
+**FINISH** — "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"

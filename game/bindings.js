@@ -1,6 +1,8 @@
-import { DEFAULT_BINDINGS } from './rules.js';
+import { DEFAULT_BINDINGS } from './rules.js?v=2';
 
-export const INPUTS = Object.keys(DEFAULT_BINDINGS);
+export const DEFAULT_CONTROLS = { ...DEFAULT_BINDINGS, Retry: 'Backquote' };
+export const INPUTS = Object.keys(DEFAULT_CONTROLS);
+const playInputs = Object.keys(DEFAULT_BINDINGS);
 const storageKey = 'shift.bindings.1';
 
 export function keyLabel(code) {
@@ -12,6 +14,7 @@ export function keyLabel(code) {
     ControlLeft: 'Left Ctrl',
     ControlRight: 'Right Ctrl',
     Space: 'Space',
+    Backquote: '`',
   };
   return modifiers[code] ?? code.replace(/^(Key|Digit)/, '').replace(/^Arrow/, 'Arrow ');
 }
@@ -19,15 +22,17 @@ export function keyLabel(code) {
 export function loadBindings() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
-    const codes = INPUTS.map((input) => saved?.[input]);
+    const codes = playInputs.map((input) => saved?.[input]);
     if (codes.every((code) => typeof code === 'string' && code.length > 0) &&
-        new Set(codes).size === INPUTS.length) {
-      return Object.fromEntries(INPUTS.map((input) => [input, saved[input]]));
+        new Set(codes).size === playInputs.length) {
+      const retryChoices = [saved.Retry, DEFAULT_CONTROLS.Retry, 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyG'];
+      const retry = retryChoices.find((code) => typeof code === 'string' && code.length > 0 && !codes.includes(code));
+      return { ...Object.fromEntries(playInputs.map((input) => [input, saved[input]])), Retry: retry };
     }
   } catch {
     // The default controls remain available when browser storage is blocked.
   }
-  return { ...DEFAULT_BINDINGS };
+  return { ...DEFAULT_CONTROLS };
 }
 
 export function saveBindings(bindings) {

@@ -5,63 +5,102 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#11151f">
     <title>Shift</title>
-    <link rel="stylesheet" href="./game/playfield.css">
-    <script type="module" src="./game/playfield.js"></script>
+    <link rel="stylesheet" href="./game/playfield.css?v=4">
+    <script type="module" src="./game/playfield.js?v=4"></script>
   </head>
   <body>
     <div class="combo-streak" aria-hidden="true"><span id="combo-streak"></span></div>
     <main class="shell-screen" id="main-menu" aria-labelledby="menu-title">
-      <section class="screen-panel menu-panel">
+      <section class="menu-panel">
         <h1 id="menu-title">Shift</h1>
-        <div class="screen-track">
-          <div class="cover" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-          <div>
-            <h2>First Shift</h2>
-            <p>Practice · 4K · 120 BPM</p>
-          </div>
+        <div class="menu-actions">
+          <button type="button" class="start-button" id="menu-start">Start</button>
+          <button type="button" class="secondary-button" id="menu-controls" aria-haspopup="dialog">Settings</button>
         </div>
-        <div class="screen-actions">
-          <button type="button" class="start-button" id="open-practice">Play practice</button>
-          <button type="button" class="secondary-button" id="menu-controls" aria-haspopup="dialog">Controls</button>
-        </div>
-        <button type="button" class="secondary-button menu-album" id="open-tera">Tera I/O <span>Camellia · 10 tracks</span></button>
       </section>
     </main>
 
-    <main class="shell-screen" id="tera-album" aria-labelledby="tera-title" hidden>
-      <section class="screen-panel album-panel">
-        <button type="button" class="menu-back" id="tera-menu">Main menu</button>
-        <header class="album-header">
-          <div>
-            <h1 id="tera-title" tabindex="-1">Tera I/O</h1>
-            <p>Camellia</p>
-          </div>
-          <button type="button" class="secondary-button" id="tera-import-album">Import local album files</button>
+    <main class="shell-screen song-screen" id="song-select" aria-labelledby="song-select-title" hidden>
+      <div class="song-cabinet">
+        <header class="song-header">
+          <h1 id="song-select-title" tabindex="-1">Song select</h1>
+          <button type="button" class="secondary-button" id="songs-import">Import audio files</button>
         </header>
-        <input id="tera-album-files" type="file" accept="audio/*,.flac,.m4a,.opus" multiple hidden>
-        <input id="tera-track-file" type="file" accept="audio/*,.flac,.m4a,.opus" hidden>
-        <p class="album-status" id="tera-import-status" role="status"></p>
-        <section class="album-player" aria-labelledby="tera-selected-title">
-          <div class="album-selection">
-            <div>
-              <h2 id="tera-selected-title"></h2>
-              <p class="album-status" id="tera-file-status" role="status"></p>
+        <input id="songs-files" type="file" accept="audio/*,.flac,.m4a,.opus" multiple hidden>
+        <input id="song-file" type="file" accept="audio/*,.flac,.m4a,.opus" hidden>
+        <p class="song-status" id="songs-import-status" role="status" hidden></p>
+        <div class="song-browser">
+          <section class="song-library" aria-labelledby="song-library-title">
+            <div class="song-search">
+              <input type="search" id="song-search" aria-label="Search songs" placeholder="Search title, artist, or album" autocomplete="off" spellcheck="false">
             </div>
-            <div class="screen-actions">
-              <button type="button" class="secondary-button" id="tera-import-track">Choose file</button>
-              <button type="button" class="start-button" id="tera-play-chart" hidden disabled>Play chart · ~2★</button>
+            <div class="song-list-header">
+              <h2 id="song-library-title">Songs <span id="song-count" aria-live="polite"></span></h2>
+              <span>Level</span>
             </div>
+            <ol class="song-list" id="song-list" aria-labelledby="song-library-title"></ol>
+            <p class="song-empty" id="song-search-empty" hidden>No songs match your search.</p>
+          </section>
+          <section class="song-detail" id="song-detail" aria-labelledby="song-name">
+            <div class="song-feature">
+              <div class="song-art" id="song-art" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <div class="song-summary">
+                <h2 id="song-name"></h2>
+                <p id="song-artist"></p>
+              </div>
+            </div>
+            <dl class="song-facts" id="song-facts"></dl>
+            <p class="song-status" id="song-status" role="status"></p>
+            <section class="local-scores" id="song-scores" aria-labelledby="song-scores-title" hidden>
+              <header class="local-scores-header">
+                <h3 id="song-scores-title" tabindex="-1">Local leaderboard</h3>
+                <select id="song-scores-chart" aria-label="Chart difficulty" hidden>
+                  <option value="current">Current chart</option>
+                  <option value="original">Original 3★ chart</option>
+                </select>
+              </header>
+              <div class="local-scores-empty" id="song-scores-empty">
+                <strong>No local scores yet</strong>
+                <p>Finish this chart to set your first score.</p>
+              </div>
+              <div class="local-scores-list" id="song-scores-list" role="region" aria-label="Ranked scores" tabindex="0" hidden>
+                <table>
+                  <thead><tr><th scope="col">Rank</th><th scope="col">Grade</th><th scope="col">Score</th><th scope="col">Accuracy</th><th scope="col">Combo</th></tr></thead>
+                  <tbody id="song-scores-rows"></tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+        </div>
+        <footer class="song-footer">
+          <button type="button" class="secondary-button" id="songs-menu">Main menu</button>
+          <div class="song-actions" id="song-actions">
+            <button type="button" class="secondary-button" id="song-preview" hidden>Play preview</button>
+            <button type="button" class="secondary-button" id="song-attach">Choose audio file</button>
+            <button type="button" class="start-button" id="song-play" hidden>Play chart</button>
           </div>
-          <audio id="tera-audio" controls preload="metadata" aria-labelledby="tera-selected-title" hidden></audio>
-        </section>
-        <ol class="album-tracks" id="tera-tracks" aria-label="Tera I/O tracks"></ol>
-      </section>
+        </footer>
+      </div>
     </main>
+    <audio id="menu-audio" preload="none" loop hidden></audio>
+    <audio id="preview-audio" preload="none" hidden></audio>
 
     <main class="cabinet" id="playfield-screen" aria-labelledby="track-title" hidden>
+      <div class="chart-intro" id="chart-intro" aria-hidden="true" hidden>
+        <div class="chart-intro-card">
+          <div class="cover"><span></span><span></span><span></span><span></span></div>
+          <div class="chart-intro-info">
+            <strong id="intro-title"></strong>
+            <p id="intro-artist"></p>
+            <p class="chart-intro-meta" id="intro-meta"></p>
+          </div>
+        </div>
+      </div>
       <section class="track" aria-label="Track">
         <div class="track-info">
-          <button type="button" class="menu-back" id="practice-menu">Main menu</button>
+          <button type="button" class="menu-back" id="practice-menu">Song select</button>
           <div class="track-card">
             <div class="cover" aria-hidden="true">
               <span></span><span></span><span></span><span></span>
@@ -165,6 +204,7 @@
         </header>
         <dl class="results-stats">
           <div class="result-score"><dt>Score</dt><dd id="result-score"></dd></div>
+          <div class="result-grade"><dt>Grade</dt><dd class="score-grade" id="result-grade"></dd></div>
           <div><dt>Accuracy</dt><dd id="result-accuracy"></dd></div>
           <div><dt>Best combo</dt><dd id="result-combo"></dd></div>
           <div><dt>Clear gauge</dt><dd id="result-gauge"></dd></div>
@@ -172,8 +212,9 @@
         <h2>Judgments</h2>
         <dl class="breakdown" id="result-breakdown"></dl>
         <div class="screen-actions">
-          <button type="button" class="start-button" id="retry-practice">Play again</button>
+          <button type="button" class="start-button" id="retry-practice">Play again <kbd id="result-retry-key" aria-hidden="true">`</kbd></button>
           <button type="button" class="secondary-button" id="results-menu">Main menu</button>
+          <button type="button" class="secondary-button" id="result-local-scores">Local leaderboard</button>
         </div>
       </section>
     </main>
@@ -181,9 +222,13 @@
     <dialog id="controls-dialog" aria-labelledby="controls-title">
       <div class="dialog-inner">
         <header class="dialog-header">
-          <h2 id="controls-title">Controls</h2>
+          <h2 id="controls-title">Settings</h2>
           <button type="button" class="secondary-button" id="close-controls" autofocus>Done</button>
         </header>
+        <label class="menu-volume" for="menu-volume">Menu and preview volume
+          <input id="menu-volume" type="range" min="0" max="100" value="55">
+          <output id="menu-volume-value" for="menu-volume">55%</output>
+        </label>
         <p>Hold FX-L for A and B, or FX-R for C and D. The side cues warn you when orange notes are approaching.</p>
         <div id="binding-grid" class="binding-grid"></div>
         <p id="binding-status" class="binding-status" role="status">Press a key to test it, or select a binding to change it.</p>

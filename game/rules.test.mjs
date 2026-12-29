@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DEFAULT_BINDINGS, FX, GameRun, LANES } from './rules.js';
+import { DEFAULT_BINDINGS, FX, FX_CUE_LEAD, GameRun, LANES, fxWarningSide } from './rules.js';
 import { practiceChart } from './practice.js';
 import { flamewall } from './flamewall.js';
 
@@ -39,6 +39,16 @@ test('pressing FX after BT does not change the judgment', () => {
   assert.equal(run.press('A', 1.002), undefined);
   assert.equal(run.score, 0);
   assert.equal(run.results['Wrong FX'], 1);
+});
+
+test('only an unresolved FX note inside the 1.15-second cue window can trigger a warning', () => {
+  const note = { lane: 2, time: 4, shifted: true, played: false };
+  assert.equal(fxWarningSide(note, 4 - FX_CUE_LEAD - .01), null);
+  assert.equal(fxWarningSide(note, 4 - FX_CUE_LEAD), 1);
+  assert.equal(fxWarningSide({ ...note, lane: 1 }, 2.95), 0);
+  assert.equal(fxWarningSide({ ...note, shifted: false }, 3.5), null);
+  assert.equal(fxWarningSide({ ...note, played: true }, 4), null);
+  assert.equal(fxWarningSide(note, 4.14), null);
 });
 
 test('the modifier must still be held for a shifted note and released for a plain note', () => {
@@ -109,20 +119,27 @@ test('the clear gauge is independent of combo and does not end a practice run', 
   assert.equal(run.gauge, 2);
 });
 
-test('Flamewall is playable with at least 400 ms between changes on each FX side', () => {
+test('Flamewall is playable with at least 600 ms between changes on each FX side', () => {
   const run = new GameRun(flamewall.notes);
   const previousOnSide = [null, null];
   const previousOnLane = [null, null, null, null];
+  let jackCount = 0;
+
+  assert.equal(Math.floor(flamewall.duration), 410);
+  assert.ok(flamewall.notes.at(-1).time > 405);
+  assert.ok(flamewall.notes.at(-1).time + .135 < flamewall.duration);
 
   for (const note of flamewall.notes) {
     const { lane, shifted, time } = note;
     const side = Math.floor(lane / 2);
     const previous = previousOnSide[side];
     if (previous && previous.shifted !== shifted) {
-      assert.ok(time - previous.time >= 0.4 - 1e-9, `FX transition at ${time}s`);
+      assert.ok(time - previous.time >= 0.6 - 1e-9, `FX transition at ${time}s`);
     }
     if (previousOnLane[lane]) {
-      assert.ok(time - previousOnLane[lane].time >= 0.4 - 1e-9, `Repeated lane at ${time}s`);
+      const gap = time - previousOnLane[lane].time;
+      assert.ok(gap > 0, `Duplicate lane at ${time}s`);
+      if (gap <= .2 + 1e-9) jackCount += 1;
     }
     previousOnSide[side] = note;
     previousOnLane[lane] = note;
@@ -133,6 +150,20 @@ test('Flamewall is playable with at least 400 ms between changes on each FX side
     run.release(LANES[lane]);
   }
 
+  assert.ok(jackCount > 0);
   assert.equal(run.bestCombo, flamewall.notes.length);
   assert.equal(run.cleared, true);
+});
+
+test('Flamewall re-anchors the beat grid at tempo changes', () => {
+  const { beatGrid } = flamewall;
+  for (const [index, line] of beatGrid.entries()) {
+    assert.ok(!index || beatGrid[index - 1].time < line.time);
+  }
+  const bridge = beatGrid.findIndex(({ time }) => time === 157.487);
+  const finale = beatGrid.findIndex(({ time }) => time === 232.325);
+  assert.equal(beatGrid[bridge].measure, true);
+  assert.equal(beatGrid[finale].measure, true);
+  assert.ok(Math.abs(beatGrid[bridge + 1].time - 157.487 - 60 / 185) < 1e-9);
+  assert.ok(Math.abs(beatGrid[finale + 1].time - 232.725) < 1e-9);
 });

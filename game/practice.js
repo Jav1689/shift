@@ -46,12 +46,17 @@ export function practiceSection(time) {
 }
 
 export const practice = {
+  id: 'first-shift',
   title: 'First Shift',
   artist: 'Shift',
+  level: 'Practice',
   tempo: '120 BPM',
   duration: PRACTICE_BEATS * BEAT_SECONDS,
-  beatOffset: 0,
-  beatSeconds: BEAT_SECONDS,
+  shortestBeat: BEAT_SECONDS,
+  beatGrid: Array.from({ length: PRACTICE_BEATS + COUNT_IN_BEATS }, (_, index) => {
+    const beat = index - COUNT_IN_BEATS;
+    return { time: beat * BEAT_SECONDS, measure: beat % 4 === 0 };
+  }),
   artwork: practiceArtwork,
   notes: practiceChart,
   section: practiceSection,

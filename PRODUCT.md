@@ -29,7 +29,7 @@ Four lanes carry eight tap-note types. The four BT inputs each play one lane. Ho
 - The first chart teaches plain notes, introduces each FX key, then mixes the two sides.
 - Default keyboard inputs are Q/W for A/B and O/P for C/D. Left Alt is FX-L and Right Alt is FX-R. Players can rebind the six inputs for their keyboard or controller.
 - Keep the first release small enough to build and share as a portfolio project.
-- Open practice from the main menu. A completed run shows score, accuracy, best combo, clear gauge, and the judgment counts, with actions to replay or return to the menu.
+- Start opens song select, where players can preview local audio and launch a chart or the metronome practice. A completed run shows score, accuracy, best combo, clear gauge, and the judgment counts, with actions to replay or return to the menu.
 - Use the osu!mania lazer 1.0–40.0 visual scroll scale and keep note timing independent of the scroll setting.
 - Scoring and track selection beyond the first practice chart are open decisions.
 

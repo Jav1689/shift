@@ -15,6 +15,14 @@ const windows = [
   { label: 'Good', seconds: 0.135, points: 350 },
 ];
 const hitWindow = windows.at(-1).seconds;
+export const FX_CUE_LEAD = 1.15;
+
+export function fxWarningSide(note, time) {
+  if (note.played || !note.shifted || time < note.time - FX_CUE_LEAD || time > note.time + hitWindow) {
+    return null;
+  }
+  return Math.floor(note.lane / 2);
+}
 const centeredWindow = 0.005;
 export const CLEAR_TARGET = 70;
 export const START_GAUGE = 50;

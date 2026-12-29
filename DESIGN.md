@@ -192,8 +192,8 @@ The steel frame uses 5px outer corners. Notes use 3px corners, controls use 5px 
 - **Score and breakdown.** A framed panel holds the large score, color-coded judgment rows, and an accuracy total. Judgment labels and the live readout use the same colors.
 - **Actions.** The primary practice button is blue. Secondary actions use a raised navy fill and outline, and the metronome is a quiet text toggle. Shared controls use 42px minimum height by default and a 2px ice-blue focus outline. Hover brightens their assigned fill or text. Disabled buttons drop to 55% opacity.
 - **Controls dialog.** The dialog uses a dim backdrop, a thin border and 24px inner padding. The binding map places A through D in a four-column row, then spans each FX button across its two lanes. A held or listening binding gains an ice-blue border and label.
-- **Main menu and results.** These screens center a single framed panel against the cabinet backdrop. The menu leads to First Shift, Controls, or the Tera I/O album. Results show clear status, score and run stats, then reuse the playfield’s color-coded judgment rows.
-- **Album.** The Tera I/O panel credits Camellia and shows the ten tracks in release order. The selected track has a bordered row, and playback and file controls stay above the track list.
+- **Main menu and results.** The main menu centers the wordmark above stacked Start and Settings buttons. Results center a framed panel with clear status, run stats, and the playfield’s color-coded judgment rows.
+- **Song select.** The desktop layout places the selected cover, chart details, and local leaderboard on the left and the searchable scrolling song library on the right. Each song row carries a square cover, title, artist, and level. Warm charcoal panels frame the screen. The orange selection border and play button identify the current chart and primary action. A bottom bar keeps playback and audio controls accessible. On narrow screens, the library sits above chart details and scores.
 
 ## Do's and Don'ts
 
