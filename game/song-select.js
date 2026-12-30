@@ -1,8 +1,8 @@
-import { flamewall } from './flamewall.js?v=3';
-import { practice } from './practice.js?v=3';
-import { songCharts } from './song-charts.js?v=3';
+import { flamewall } from './flamewall.js?v=6';
+import { practice } from './practice.js?v=6';
+import { easyCharts, lnCharts, songCharts } from './song-charts.js?v=8';
 import { discoverLocalSongs, displayNameForFile, isLocalHost, matchSongFilename } from './local-songs.js';
-import { formatAccuracy, gradeForAccuracy, readScores } from './scores.js';
+import { formatAccuracy, gradeForAccuracy, readScores } from './scores.js?v=5';
 
 const localAudio = new URL('../local-audio/', import.meta.url);
 const albumTitles = [
@@ -14,14 +14,15 @@ const albumTracks = albumTitles.map((title, index) => {
   const number = index + 1;
   const chart = songCharts.get(title);
   return {
-    title, artist: 'Camellia', album: 'Tera I/O', number, level: chart?.level, chart,
+    title, artist: 'Camellia', album: 'Tera I/O', number, level: chart?.level, chart, easy: easyCharts.get(title),
+    ln: lnCharts.get(title),
     filename: `tera-io/${String(number).padStart(2, '0')}.mp3`,
   };
 });
 const speedOfLight = songCharts.get('At the Speed of Light');
 const catalog = [
   { title: speedOfLight.title, artist: speedOfLight.artist, filename: 'at-the-speed-of-light.mp3', audioId: '467339',
-    level: speedOfLight.level, chart: speedOfLight },
+    level: speedOfLight.level, chart: speedOfLight, easy: easyCharts.get(speedOfLight.title), ln: lnCharts.get(speedOfLight.title) },
   { ...albumTracks[8], original: flamewall },
   { title: practice.title, artist: practice.artist, level: 'Practice', chart: practice },
   ...albumTracks.filter(({ title }) => title !== flamewall.title),
@@ -56,7 +57,14 @@ export function setupSongSelect(screen, audio, playChart) {
   const playButton = lookup('song-play');
   const leaderboard = lookup('song-scores');
   const leaderboardTitle = lookup('song-scores-title');
-  const leaderboardChart = lookup('song-scores-chart');
+  const difficulty = lookup('difficulty');
+  const difficultyButtons = Array.from(difficulty.children);
+  const unlock = lookup('unlock-song');
+  const feature = screen.querySelector('.song-feature');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let locked = false;
+  let variant = 'current';
+  let preferredVariant = 'current';
   const leaderboardEmpty = lookup('song-scores-empty');
   const leaderboardList = lookup('song-scores-list');
   const leaderboardRows = lookup('song-scores-rows');
@@ -81,10 +89,27 @@ export function setupSongSelect(screen, audio, playChart) {
     return track.artwork ?? (track.chart ? Object.values(track.chart.artwork) : defaultArt);
   }
 
-  function selectedChart() {
-    const track = tracks[selected];
-    return leaderboardChart.value === 'original' ? track.original : track.chart;
+  function selectedChart(track = tracks[selected]) {
+    return track[variant] ?? track.chart;
   }
+
+  function lockSelection(value) {
+    locked = value;
+    unlock.hidden = !locked;
+    list.classList.toggle('is-locked', locked);
+  }
+
+  unlock.addEventListener('click', () => {
+    lockSelection(false);
+    focusRow(selected);
+  });
+  screen.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && locked && event.target !== search) {
+      event.preventDefault();
+      lockSelection(false);
+      focusRow(selected);
+    }
+  });
 
   function sourceFor(index) {
     if (files.has(index)) return files.get(index);
@@ -162,6 +187,7 @@ export function setupSongSelect(screen, audio, playChart) {
     });
     button.addEventListener('click', () => {
       select(index);
+      lockSelection(true);
       void preview(index);
     });
     button.addEventListener('dblclick', launch);
@@ -173,6 +199,7 @@ export function setupSongSelect(screen, audio, playChart) {
   const rows = tracks.map(appendRow);
 
   list.addEventListener('pointermove', (event) => {
+    if (locked) return;
     if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
     const position = `${event.clientX}:${event.clientY}`;
     if (position === pointerPosition) return;
@@ -189,12 +216,9 @@ export function setupSongSelect(screen, audio, playChart) {
   });
 
   function renderLeaderboard() {
-    const track = tracks[selected];
     const chart = selectedChart();
     leaderboard.hidden = !chart;
-    leaderboardChart.hidden = !track.original;
     if (!chart) return;
-    if (track.original) leaderboardChart.options[0].textContent = `Current ${track.chart.level} chart`;
     const scores = readScores(chart.id);
     leaderboardEmpty.hidden = scores.length > 0;
     leaderboardList.hidden = scores.length === 0;
@@ -218,7 +242,15 @@ export function setupSongSelect(screen, audio, playChart) {
     }
   }
 
-  leaderboardChart.addEventListener('change', render);
+  const labels = { easy: 'Easy', current: 'Standard', ln: 'LN', original: 'Original' };
+  for (const button of difficultyButtons) {
+    button.addEventListener('click', () => {
+      variant = button.dataset.chart;
+      if (variant !== 'original') preferredVariant = variant;
+      lockSelection(true);
+      render();
+    });
+  }
 
   function filterRows() {
     const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -231,9 +263,10 @@ export function setupSongSelect(screen, audio, playChart) {
     }
     if (!visibleIndexes.includes(selected)) {
       stop();
+      lockSelection(false);
       if (visibleIndexes.length) {
         selected = visibleIndexes[0];
-        leaderboardChart.value = 'current';
+        variant = preferredVariant;
       }
     }
     const empty = visibleIndexes.length === 0;
@@ -251,19 +284,38 @@ export function setupSongSelect(screen, audio, playChart) {
     const track = tracks[selected];
     const chart = selectedChart();
     const hasAudio = Boolean(sourceFor(selected));
+    difficulty.hidden = !track.easy;
+    for (const button of difficultyButtons) {
+      const key = button.dataset.chart;
+      const option = key === 'current' ? track.chart : track[key];
+      button.hidden = !option;
+      if (!option) continue;
+      button.textContent = labels[key] + ' ' + option.level;
+      button.setAttribute('aria-pressed', variant === key);
+    }
     for (const [index, button] of rows.entries()) {
       button.tabIndex = index === selected ? 0 : -1;
       button.setAttribute('aria-pressed', index === selected);
+      const level = index === selected ? chart?.level : (tracks[index][preferredVariant] ?? tracks[index].chart)?.level;
+      const label = button.lastElementChild;
+      if (level && label.textContent !== level) {
+        label.textContent = level;
+        label.setAttribute('aria-label', 'Level ' + level);
+      }
+    }
+    if (title.textContent !== track.title && !reducedMotion.matches) {
+      for (const animation of feature.getAnimations()) animation.cancel();
+      feature.animate([{ opacity: .55, transform: 'translateX(-9px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 170, easing: 'ease-out' });
     }
     title.textContent = track.title;
     artist.textContent = track.artist;
     setArtwork(screen, artworkFor(track));
     const metadata = [];
     if (chart) {
-      metadata.push(['Level', chart.level], ['Tempo', chart.tempo], ['Length', formatTime(chart.duration)],
-        ['Mode', '4K'], ['Notes', chart.notes.length]);
+      metadata.push(['Tempo', chart.tempo], ['Length', formatTime(chart.duration)], ['Notes', chart.notes.length], ['Holds', chart.holdCount]);
     }
-    if (track.album) metadata.push(['Album', track.album]);
+    if (track.album) artist.textContent += ' · ' + track.album;
     facts.replaceChildren(...metadata.map(([label, value]) => {
       const item = document.createElement('div');
       const term = document.createElement('dt');
@@ -290,12 +342,14 @@ export function setupSongSelect(screen, audio, playChart) {
     if (selected === index) return;
     stop();
     selected = index;
-    leaderboardChart.value = 'current';
+    variant = preferredVariant;
+    detail.scrollTop = 0;
     render();
   }
 
   function focusRow(index) {
     const row = rows[index];
+    select(index);
     row.focus({ preventScroll: true });
     const bounds = row.getBoundingClientRect();
     const viewport = list.getBoundingClientRect();
@@ -321,7 +375,7 @@ export function setupSongSelect(screen, audio, playChart) {
   });
 
   list.addEventListener('keydown', (event) => {
-    const current = visibleIndexes.indexOf(rows.indexOf(event.target));
+    const current = visibleIndexes.indexOf(selected);
     if (current === -1) return;
     if (event.key === 'Enter') {
       event.preventDefault();
@@ -424,7 +478,8 @@ export function setupSongSelect(screen, audio, playChart) {
     for (const [index, track] of added.entries()) rows.push(appendRow(track, catalog.length + index));
     if (selectedUrl) {
       selected = Math.max(0, tracks.findIndex((track) => track.url === selectedUrl));
-      leaderboardChart.value = 'current';
+      variant = preferredVariant;
+      lockSelection(false);
     }
     hoveredIndex = undefined;
     return restoreFocus;
@@ -458,11 +513,12 @@ export function setupSongSelect(screen, audio, playChart) {
   }
 
   function open(scoreChart) {
-    const index = scoreChart ? tracks.findIndex((track) => track.chart === scoreChart || track.original === scoreChart) : -1;
+    const index = scoreChart ? tracks.findIndex((track) => [track.chart, track.easy, track.ln, track.original].includes(scoreChart)) : -1;
     if (index >= 0) {
       if (!visibleIndexes.includes(index)) search.value = '';
       selected = index;
-      leaderboardChart.value = tracks[index].original === scoreChart ? 'original' : 'current';
+      variant = ['original', 'easy', 'ln'].find(key => tracks[index][key] === scoreChart) ?? 'current';
+      lockSelection(true);
     }
     render();
     if (index >= 0) leaderboardTitle.focus();

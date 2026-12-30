@@ -28,6 +28,12 @@ function compareScores(a, b) {
   return b.score - a.score || b.bestCombo - a.bestCombo || a.playedAt - b.playedAt;
 }
 
+export function livePosition(scores, run) {
+  const current = { score: run.score, bestCombo: run.bestCombo, playedAt: Infinity };
+  const position = scores.findIndex((entry) => compareScores(current, entry) < 0);
+  return position === -1 ? scores.length : position;
+}
+
 export function readScores(chartId) {
   if (sessionScores.has(chartId)) return sessionScores.get(chartId);
   try {

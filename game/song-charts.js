@@ -1,4 +1,6 @@
 import { songChartData } from './song-chart-data.js';
+import { easyPatterns } from './easy-patterns.js';
+import { withHolds } from './holds.js?v=8';
 
 const fxCues = {
   plain: 'Release both FX keys for the white notes.',
@@ -23,27 +25,47 @@ const trackColors = [
 
 // The data stores timestamps in milliseconds and chords as A–D strings.
 // Lowercase letters require the FX modifier on that lane's side.
+function expandNotes(rows) {
+  return rows.flatMap(([time, targets]) => Array.from(targets, (target) => ({
+    time: time / 1000,
+    lane: 'ABCD'.indexOf(target.toUpperCase()),
+    shifted: target === target.toLowerCase(),
+  })));
+}
+
+export const easyCharts = new Map();
+export const lnCharts = new Map();
 export const songCharts = new Map(songChartData.map((data) => {
   const [light, accent, mid, dark] = trackColors[data.number - 1];
-  return [data.title, {
+  const chart = {
     id: data.number === 11 ? 'at-the-speed-of-light' : `tera-io-${data.number}`,
     title: data.title,
     artist: data.artist,
-    level: `${data.stars.toFixed(2)}★`,
     tempo: data.tempo,
     style: data.style,
     duration: data.duration / 1000,
     shortestBeat: data.shortestBeat,
     beatGrid: data.grid.map(([time, measure]) => ({ time: time / 1000, measure: Boolean(measure) })),
     artwork: { 'cover-light': light, 'cover-accent': accent, 'cover-mid': mid, 'cover-dark': dark },
-    notes: data.rows.flatMap(([time, targets]) => Array.from(targets, (target) => ({
-      time: time / 1000,
-      lane: 'ABCD'.indexOf(target.toUpperCase()),
-      shifted: target === target.toLowerCase(),
-    }))),
+    notes: expandNotes(data.rows),
     section(time) {
       const mode = data.sections.findLast(([start]) => time * 1000 >= start)?.[1] ?? 'plain';
       return { name: mode, cue: fxCues[mode] };
     },
-  }];
+  };
+  const easy = easyPatterns[data.number];
+  const anchors = expandNotes(easy.rows);
+  lnCharts.set(data.title, withHolds({
+    ...chart,
+    id: chart.id + '-ln',
+    notes: anchors,
+    style: 'Long notes · Overlapping holds, paired releases and taps under holds',
+  }));
+  easyCharts.set(data.title, withHolds({
+    ...chart,
+    id: chart.id + '-easy',
+    notes: anchors,
+    style: 'Steady singles, accent chords and spaced holds',
+  }));
+  return [data.title, withHolds(chart)];
 }));

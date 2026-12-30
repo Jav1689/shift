@@ -1,4 +1,4 @@
-import { BEAT_SECONDS, COUNT_IN_BEATS, PRACTICE_BEATS } from './practice.js';
+import { BEAT_SECONDS, PRACTICE_BEATS } from './practice.js';
 
 // Audio and chart judgments share the output clock, even if a render frame is late.
 export class PracticeClock {
@@ -10,10 +10,10 @@ export class PracticeClock {
     this.volume.connect(context.destination);
   }
 
-  start(muted, recording, duration) {
+  start(muted, recording, duration, leadSeconds) {
     this.stop();
     this.muted = muted;
-    this.startTime = this.context.currentTime + COUNT_IN_BEATS * BEAT_SECONDS + 0.08;
+    this.startTime = this.context.currentTime + leadSeconds;
     if (recording) {
       const source = this.context.createBufferSource();
       source.buffer = recording;
@@ -22,7 +22,7 @@ export class PracticeClock {
       this.recording = source;
       return;
     }
-    for (let beat = -COUNT_IN_BEATS; beat < PRACTICE_BEATS; beat += 1) {
+    for (let beat = 0; beat < PRACTICE_BEATS; beat += 1) {
       this.scheduleClick(this.startTime + beat * BEAT_SECONDS, beat % 4 === 0);
     }
   }

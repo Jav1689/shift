@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#11151f">
     <title>Shift</title>
-    <link rel="stylesheet" href="./game/playfield.css?v=4">
-    <script type="module" src="./game/playfield.js?v=4"></script>
+    <link rel="stylesheet" href="./game/playfield.css?v=8">
+    <script type="module" src="./game/playfield.js?v=8"></script>
   </head>
   <body>
     <div class="combo-streak" aria-hidden="true"><span id="combo-streak"></span></div>
     <main class="shell-screen" id="main-menu" aria-labelledby="menu-title">
       <section class="menu-panel">
+        <div class="controller-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <h1 id="menu-title">Shift</h1>
         <div class="menu-actions">
           <button type="button" class="start-button" id="menu-start">Start</button>
@@ -36,6 +37,7 @@
             </div>
             <div class="song-list-header">
               <h2 id="song-library-title">Songs <span id="song-count" aria-live="polite"></span></h2>
+              <button type="button" id="unlock-song" hidden>Unlock selection</button>
               <span>Level</span>
             </div>
             <ol class="song-list" id="song-list" aria-labelledby="song-library-title"></ol>
@@ -51,15 +53,17 @@
                 <p id="song-artist"></p>
               </div>
             </div>
+            <div id="difficulty" role="group" aria-label="Chart difficulty" hidden>
+              <button type="button" data-chart="easy">Easy</button>
+              <button type="button" data-chart="current">Standard</button>
+            <button type="button" data-chart="ln">LN</button>
+              <button type="button" data-chart="original">Original</button>
+            </div>
             <dl class="song-facts" id="song-facts"></dl>
             <p class="song-status" id="song-status" role="status"></p>
             <section class="local-scores" id="song-scores" aria-labelledby="song-scores-title" hidden>
               <header class="local-scores-header">
                 <h3 id="song-scores-title" tabindex="-1">Local leaderboard</h3>
-                <select id="song-scores-chart" aria-label="Chart difficulty" hidden>
-                  <option value="current">Current chart</option>
-                  <option value="original">Original 3★ chart</option>
-                </select>
               </header>
               <div class="local-scores-empty" id="song-scores-empty">
                 <strong>No local scores yet</strong>
@@ -85,6 +89,7 @@
       </div>
     </main>
     <audio id="menu-audio" preload="none" loop hidden></audio>
+    <div id="screen-fade" aria-hidden="true"></div>
     <audio id="preview-audio" preload="none" hidden></audio>
 
     <main class="cabinet" id="playfield-screen" aria-labelledby="track-title" hidden>
@@ -128,6 +133,10 @@
             <output id="scroll-travel" for="scroll-speed" aria-label="Note travel time">1435 ms</output>
           </div>
           <p id="phase" class="phase" aria-live="polite" hidden></p>
+          <section id="live-board" aria-label="Live local leaderboard" hidden>
+            <h2>Local leaderboard</h2>
+            <ol id="live-ranks"></ol>
+          </section>
         </div>
         <button type="button" class="sound-button" id="sound" aria-pressed="true">Metronome on</button>
       </section>
@@ -152,11 +161,11 @@
                 <div id="hit-judgment"></div>
                 <div class="hit-timing" id="hit-timing"></div>
               </div>
-              <div class="countdown" id="countdown" hidden></div>
+              <div id="retry-sweep" aria-hidden="true"></div>
             </div>
             <div class="stage-message" id="stage-message" role="status" aria-live="polite">
               <strong id="round-title">Ready to play</strong>
-              <p id="practice-tip">Hit notes at the line. Hold the matching FX key before orange notes.</p>
+              <p id="practice-tip">Hit at the line. Hold FX before orange notes. For long notes, keep the same FX state and release the lane key when the tail reaches the line.</p>
             </div>
           </section>
           <section class="clear-block" aria-label="Clear gauge">

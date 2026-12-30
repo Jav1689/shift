@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULT_CONTROLS, loadBindings, saveBindings } from './bindings.js';
-import { formatAccuracy, gradeForAccuracy, readScores, saveScore, SCORE_LIMIT } from './scores.js';
+import { formatAccuracy, gradeForAccuracy, livePosition, readScores, saveScore, SCORE_LIMIT } from './scores.js';
+
+test('live position follows saved score ordering and preserves existing ties', () => {
+  const scores = [{ score: 5000, bestCombo: 5, playedAt: 1 }, { score: 3000, bestCombo: 3, playedAt: 2 }];
+  assert.equal(livePosition(scores, { score: 3000, bestCombo: 3 }), 2);
+  assert.equal(livePosition(scores, { score: 3000, bestCombo: 4 }), 1);
+  assert.equal(livePosition(scores, { score: 6000, bestCombo: 3 }), 0);
+});
 
 const storage = new Map();
 globalThis.localStorage = {

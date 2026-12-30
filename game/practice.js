@@ -38,8 +38,13 @@ export const practiceChart = measures.flatMap((measure, bar) =>
   }))),
 );
 
+for (const [start, end] of [[4, 5], [8.5, 9], [16.5, 17], [26, 26.5]]) {
+  practiceChart.find(note => note.time === start).endTime = end;
+}
+
 export function practiceSection(time) {
-  if (time < 8) return { name: 'Plain notes', cue: 'Tap the lane key at the hit line.' };
+  if (time < 3) return { name: 'Plain notes', cue: 'Tap the lane key at the hit line.' };
+  if (time < 8) return { name: 'Holds', cue: 'Hold the long bar. Release when its tail reaches the line.' };
   if (time < 16) return { name: 'Left FX', cue: 'Hold FX-L before marked A and B notes.' };
   if (time < 24) return { name: 'Right FX', cue: 'Hold FX-R before marked C and D notes.' };
   return { name: 'Both sides', cue: 'Read each side separately. Both FX keys can be held together.' };
@@ -59,5 +64,6 @@ export const practice = {
   }),
   artwork: practiceArtwork,
   notes: practiceChart,
+  holdCount: 4,
   section: practiceSection,
 };

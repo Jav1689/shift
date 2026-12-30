@@ -271,11 +271,12 @@ function makeBeatGrid() {
   return grid;
 }
 
-export const flamewall = {
+import { withHolds } from './holds.js';
+
+export const flamewall = withHolds({
   id: 'flamewall-original',
   title: 'Flamewall',
   artist: 'Camellia',
-  level: '3★',
   tempo: '120–300 BPM',
   duration: flamewallDuration,
   shortestBeat: Math.min(...timingGroups.map(({ beat, lineBeats }) => beat * lineBeats)) / 1000,
@@ -291,4 +292,4 @@ export const flamewall = {
     const passage = passages.findLast(({ startMs }) => time >= startMs / 1000) ?? passages[0];
     return { name: passage.mode, cue: cueByMode[passage.mode] };
   },
-};
+});

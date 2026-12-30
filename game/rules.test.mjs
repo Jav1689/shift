@@ -88,19 +88,62 @@ test('judgment windows include both boundaries and report the direction of a tim
   assert.equal(shifted.press('A', time - 0.05).timing, null);
 });
 
+function playNote(run, { lane, shifted, time, endTime }) {
+  for (const { note } of run.holds.values()) {
+    if (note.endTime <= time) assert.equal(run.release(LANES[note.lane], note.endTime).label, 'Perfect');
+  }
+  const fx = FX[Math.floor(lane / 2)];
+  if (shifted) run.press(fx, time);
+  else run.release(fx, time);
+  const hit = run.press(LANES[lane], time);
+  if (endTime) assert.ok(hit.holding);
+  else {
+    assert.equal(hit?.label, 'Perfect', `Tap at ${time}s`);
+    run.release(LANES[lane], time);
+  }
+}
+
+test('hold score uses the weaker endpoint and a broken hold is judged once', () => {
+  const chart = [{ time: 1, endTime: 2, lane: 0, shifted: true }];
+  for (const [start, end, label] of [[1, 2, 'Perfect'], [.93, 2, 'Great'], [1, 2.12, 'Good'], [1, 1.5, 'Miss'], [1, 2.2, 'Miss']]) {
+    const run = new GameRun(chart);
+    run.press('FX-L', .8);
+    run.press('A', start);
+    run.advance(1.5);
+    assert.equal(fxWarningSide(run.notes[0], 1.5), 0);
+    run.release('A', end);
+    assert.equal(Boolean(run.notes[0].broken), label === 'Miss');
+    run.advance(3);
+    assert.equal(run.judged, 1);
+    assert.equal(run.feedback.label, label);
+  }
+  const run = new GameRun(chart);
+  run.press('FX-L', .9);
+  run.press('A', 1);
+  run.release('FX-L', 1.5);
+  assert.equal(run.notes[0].broken, true);
+  run.release('A', 2);
+  assert.equal(run.feedback.label, 'Wrong FX');
+  assert.equal(run.judged, 1);
+});
+
+test('a skipped hold stays broken through its tail without scoring twice', () => {
+  const run = new GameRun([{ time: 1, endTime: 2, lane: 0, shifted: false }]);
+  run.advance(1.2);
+  assert.equal(run.notes[0].broken, true);
+  run.press('A', 1.5);
+  run.release('A', 2);
+  run.advance(2.2);
+  assert.equal(run.results.Miss, 1);
+  assert.equal(run.judged, 1);
+});
+
 test('the practice chart contains all eight note types and can be played through', () => {
   const noteTypes = new Set(practiceChart.map(({ lane, shifted }) => `${lane}:${shifted}`));
   const run = new GameRun(practiceChart);
   assert.equal(noteTypes.size, 8);
 
-  for (const { lane, shifted, time } of practiceChart) {
-    const fx = FX[Math.floor(lane / 2)];
-    const input = LANES[lane];
-    if (shifted) run.press(fx, time - 0.001);
-    else run.release(fx);
-    assert.equal(run.press(input, time).label, 'Perfect');
-    run.release(input);
-  }
+  for (const note of practiceChart) playNote(run, note);
 
   assert.equal(run.bestCombo, practiceChart.length);
   assert.equal(run.accuracy, 1);
@@ -144,12 +187,10 @@ test('Flamewall is playable with at least 600 ms between changes on each FX side
     previousOnSide[side] = note;
     previousOnLane[lane] = note;
 
-    if (shifted) run.press(FX[side], time - 0.05);
-    else run.release(FX[side]);
-    assert.equal(run.press(LANES[lane], time)?.label, 'Perfect', `Tap at ${time}s`);
-    run.release(LANES[lane]);
+    playNote(run, note);
   }
 
+  for (const { note } of run.holds.values()) run.release(LANES[note.lane], note.endTime);
   assert.ok(jackCount > 0);
   assert.equal(run.bestCombo, flamewall.notes.length);
   assert.equal(run.cleared, true);
