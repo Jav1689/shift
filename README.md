@@ -1,7 +1,7 @@
 # Shift
 
 Shift is a four-lane keyboard rhythm game. Each lane has a plain note and an FX-modified note. Hold the modifier before you hit an orange note, and release that side's modifier for a white note. Both sides can be modified at once.
-
+https://jav1689.github.io/shift/
 | Input | Left hand | Right hand |
 | --- | --- | --- |
 | Lane keys | Q (A), W (B) | O (C), P (D) |
