@@ -21,7 +21,7 @@ const albumTracks = albumTitles.map((title, index) => {
 });
 const speedOfLight = songCharts.get('At the Speed of Light');
 const catalog = [
-  { title: speedOfLight.title, artist: speedOfLight.artist, filename: 'at-the-speed-of-light.mp3', audioId: '467339',
+  { title: speedOfLight.title, artist: speedOfLight.artist, filename: 'Dimrain47 - At the Speed of Light.mp3', audioId: '467339',
     level: speedOfLight.level, chart: speedOfLight, easy: easyCharts.get(speedOfLight.title), ln: lnCharts.get(speedOfLight.title) },
   { ...albumTracks[8], original: flamewall },
   { title: practice.title, artist: practice.artist, level: 'Practice', chart: practice },
@@ -440,7 +440,7 @@ export function setupSongSelect(screen, audio, playChart) {
       fetch(new URL('tera-io/tracks.json', localAudio)).then((r) => r.ok ? r.json() : []),
       fetch(featuredUrl, { method: 'HEAD' })
         .then((r) => r.ok && r.headers.get('Content-Type')?.startsWith('audio/')),
-      discoverLocalSongs(localAudio),
+      isLocalHost(location.hostname) ? discoverLocalSongs(localAudio) : [],
     ]);
     const found = new Map();
     if (album.status === 'fulfilled' && Array.isArray(album.value)) {
@@ -487,7 +487,10 @@ export function setupSongSelect(screen, audio, playChart) {
 
   async function refreshSources() {
     legacyScan ??= scanLegacyAudio();
-    const [entries, legacyFiles] = await Promise.all([discoverLocalSongs(), legacyScan]);
+    const [entries, legacyFiles] = await Promise.all([
+      isLocalHost(location.hostname) ? discoverLocalSongs() : null,
+      legacyScan,
+    ]);
     const previousSource = sourceFor(selected);
     const previousIndex = selected;
     const wasPreviewing = previewIndex === selected;
@@ -507,7 +510,7 @@ export function setupSongSelect(screen, audio, playChart) {
   }
 
   function refresh() {
-    if (screen.hidden || !isLocalHost(location.hostname)) return;
+    if (screen.hidden) return;
     pendingScan ??= refreshSources().finally(() => { pendingScan = undefined; });
     return pendingScan;
   }
