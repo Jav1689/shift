@@ -34,6 +34,35 @@ function expandNotes(rows) {
 }
 
 export const easyCharts = new Map();
+// Occupancy on the partner lane limits where a tap can become a chord.
+function masterChart(expert, number) {
+  const nextOnLane = Array(4).fill(Infinity);
+  const freeUntil = Array(expert.notes.length);
+  for (let i = expert.notes.length - 1; i >= 0; i--) {
+    const note = expert.notes[i];
+    freeUntil[i] = nextOnLane[note.lane ^ 1];
+    nextOnLane[note.lane] = note.time;
+  }
+  const notes = [];
+  const occupiedUntil = Array(4).fill(-Infinity);
+  const beats = new Set(expert.beatGrid.map(beat => beat.time));
+  expert.notes.forEach((note, i) => {
+    notes.push(note);
+    occupiedUntil[note.lane] = note.endTime ?? note.time;
+    const lane = note.lane ^ 1;
+    const single = expert.notes[i - 1]?.time !== note.time && expert.notes[i + 1]?.time !== note.time;
+    if (single && (beats.has(note.time) || i % 4 === 0) &&
+        note.time - occupiedUntil[lane] >= .14 && freeUntil[i] - note.time >= .14) {
+      notes.push({ time: note.time, lane, shifted: note.shifted });
+      occupiedUntil[lane] = note.time;
+    }
+  });
+  return { ...expert, id: expert.id + '-master', tier: 'Master', notes,
+    level: masterRatings[number - 1].toFixed(2) + '★', style: 'Beat accents, chord runs and holds' };
+}
+
+const masterRatings = [3.37, 3.59, 3.27, 3.47, 3.59, 3.46, 3.67, 3.41, 3.48, 3.45, 3.45];
+export const masterCharts = new Map();
 export const lnCharts = new Map();
 export const songCharts = new Map(songChartData.map((data) => {
   const [light, accent, mid, dark] = trackColors[data.number - 1];
@@ -57,15 +86,17 @@ export const songCharts = new Map(songChartData.map((data) => {
   const anchors = expandNotes(easy.rows);
   lnCharts.set(data.title, withHolds({
     ...chart,
-    id: chart.id + '-ln',
+    id: chart.id + '-ln', tier: 'LN',
     notes: anchors,
     style: 'Long notes · Overlapping holds, paired releases and taps under holds',
   }));
   easyCharts.set(data.title, withHolds({
     ...chart,
-    id: chart.id + '-easy',
+    id: chart.id + '-easy', tier: 'Easy',
     notes: anchors,
     style: 'Steady singles, accent chords and spaced holds',
   }));
-  return [data.title, withHolds(chart)];
+  const expert = { ...withHolds(chart), tier: 'Expert' };
+  masterCharts.set(data.title, masterChart(expert, data.number));
+  return [data.title, expert];
 }));

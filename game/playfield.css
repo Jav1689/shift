@@ -678,3 +678,18 @@ dialog::backdrop { background: #100c09c7; }
   .judgment-block { margin: 0; padding: 0; border: 0; }
   .performance { grid-column: 1 / -1; margin-top: 0; }
 }
+
+/* Keep browsing controls above the library and secondary file actions in the footer. */
+.song-library #difficulty { margin: 0 0 12px; gap: 0; }
+.song-library #difficulty button { border-radius: 0; min-width: 68px; }
+.song-library #difficulty button:first-child { border-radius: 4px 0 0 4px; }
+.song-library #difficulty button:last-child { border-radius: 0 4px 4px 0; }
+.song-library #difficulty button + button { margin-left: -1px; }
+.song-row:not([aria-pressed=true]):not(:hover) { background: transparent; border-color: transparent; border-bottom-color: var(--line); border-radius: 0; }
+#original-chart { margin-top: 12px; }
+#original-chart[aria-pressed=true] { border-color: var(--fx-cue); color: var(--fx-cue); }
+.audio-options { position: relative; }
+.audio-options summary { cursor: pointer; padding: 10px; color: var(--muted); }
+.audio-options > div { position: absolute; bottom: 100%; right: 0; min-width: 154px; display: grid; gap: 5px; padding: 6px; border: 1px solid var(--menu-edge); background: var(--menu-ground); z-index: 4; }
+.settings-speed { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block: 18px; }
+.settings-speed input { width: 6rem; font: inherit; padding: 7px; color: var(--ink); background: var(--raised); border: 1px solid var(--menu-edge); border-radius: 4px; }

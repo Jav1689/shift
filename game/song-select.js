@@ -1,6 +1,6 @@
 import { flamewall } from './flamewall.js?v=6';
 import { practice } from './practice.js?v=6';
-import { easyCharts, lnCharts, songCharts } from './song-charts.js?v=8';
+import { easyCharts, lnCharts, masterCharts, songCharts } from './song-charts.js?v=9';
 import { discoverLocalSongs, displayNameForFile, isLocalHost, matchSongFilename } from './local-songs.js';
 import { formatAccuracy, gradeForAccuracy, readScores } from './scores.js?v=5';
 
@@ -15,14 +15,14 @@ const albumTracks = albumTitles.map((title, index) => {
   const chart = songCharts.get(title);
   return {
     title, artist: 'Camellia', album: 'Tera I/O', number, level: chart?.level, chart, easy: easyCharts.get(title),
-    ln: lnCharts.get(title),
+    master: masterCharts.get(title), ln: lnCharts.get(title),
     filename: `tera-io/${String(number).padStart(2, '0')}.mp3`,
   };
 });
 const speedOfLight = songCharts.get('At the Speed of Light');
 const catalog = [
   { title: speedOfLight.title, artist: speedOfLight.artist, filename: 'Dimrain47 - At the Speed of Light.mp3', audioId: '467339',
-    level: speedOfLight.level, chart: speedOfLight, easy: easyCharts.get(speedOfLight.title), ln: lnCharts.get(speedOfLight.title) },
+    level: speedOfLight.level, chart: speedOfLight, easy: easyCharts.get(speedOfLight.title), master: masterCharts.get(speedOfLight.title), ln: lnCharts.get(speedOfLight.title) },
   { ...albumTracks[8], original: flamewall },
   { title: practice.title, artist: practice.artist, level: 'Practice', chart: practice },
   ...albumTracks.filter(({ title }) => title !== flamewall.title),
@@ -242,12 +242,16 @@ export function setupSongSelect(screen, audio, playChart) {
     }
   }
 
-  const labels = { easy: 'Easy', current: 'Standard', ln: 'LN', original: 'Original' };
+  const original = lookup('original-chart');
+  original.addEventListener('click', () => {
+    variant = variant === 'original' ? preferredVariant : 'original';
+    lockSelection(true);
+    render();
+  });
   for (const button of difficultyButtons) {
     button.addEventListener('click', () => {
       variant = button.dataset.chart;
-      if (variant !== 'original') preferredVariant = variant;
-      lockSelection(true);
+      preferredVariant = variant;
       render();
     });
   }
@@ -280,19 +284,14 @@ export function setupSongSelect(screen, audio, playChart) {
   }
 
   function render() {
-    if (!filterRows()) return;
+    const populated = filterRows();
+    for (const button of difficultyButtons) button.setAttribute('aria-pressed', preferredVariant === button.dataset.chart && variant !== 'original');
+    if (!populated) return;
     const track = tracks[selected];
     const chart = selectedChart();
     const hasAudio = Boolean(sourceFor(selected));
-    difficulty.hidden = !track.easy;
-    for (const button of difficultyButtons) {
-      const key = button.dataset.chart;
-      const option = key === 'current' ? track.chart : track[key];
-      button.hidden = !option;
-      if (!option) continue;
-      button.textContent = labels[key] + ' ' + option.level;
-      button.setAttribute('aria-pressed', variant === key);
-    }
+    original.hidden = !track.original;
+    original.setAttribute('aria-pressed', variant === 'original');
     for (const [index, button] of rows.entries()) {
       button.tabIndex = index === selected ? 0 : -1;
       button.setAttribute('aria-pressed', index === selected);
@@ -516,11 +515,12 @@ export function setupSongSelect(screen, audio, playChart) {
   }
 
   function open(scoreChart) {
-    const index = scoreChart ? tracks.findIndex((track) => [track.chart, track.easy, track.ln, track.original].includes(scoreChart)) : -1;
+    const index = scoreChart ? tracks.findIndex((track) => [track.chart, track.easy, track.master, track.ln, track.original].includes(scoreChart)) : -1;
     if (index >= 0) {
       if (!visibleIndexes.includes(index)) search.value = '';
       selected = index;
-      variant = ['original', 'easy', 'ln'].find(key => tracks[index][key] === scoreChart) ?? 'current';
+      variant = ['original', 'easy', 'master', 'ln'].find(key => tracks[index][key] === scoreChart) ?? 'current';
+      if (variant !== 'original' && tracks[index].easy) preferredVariant = variant;
       lockSelection(true);
     }
     render();

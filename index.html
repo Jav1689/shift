@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#11151f">
     <title>Shift</title>
-    <link rel="stylesheet" href="./game/playfield.css?v=8">
-    <script type="module" src="./game/playfield.js?v=8"></script>
+    <link rel="stylesheet" href="./game/playfield.css?v=9">
+    <script type="module" src="./game/playfield.js?v=9"></script>
   </head>
   <body>
     <div class="combo-streak" aria-hidden="true"><span id="combo-streak"></span></div>
@@ -25,13 +25,19 @@
       <div class="song-cabinet">
         <header class="song-header">
           <h1 id="song-select-title" tabindex="-1">Song select</h1>
-          <button type="button" class="secondary-button" id="songs-import">Import audio files</button>
+          <button type="button" class="secondary-button" id="songs-settings" aria-haspopup="dialog">Settings</button>
         </header>
         <input id="songs-files" type="file" accept="audio/*,.flac,.m4a,.opus" multiple hidden>
         <input id="song-file" type="file" accept="audio/*,.flac,.m4a,.opus" hidden>
         <p class="song-status" id="songs-import-status" role="status" hidden></p>
         <div class="song-browser">
           <section class="song-library" aria-labelledby="song-library-title">
+            <div id="difficulty" role="group" aria-label="Library difficulty">
+              <button type="button" data-chart="easy">Easy</button>
+              <button type="button" data-chart="current">Expert</button>
+              <button type="button" data-chart="master">Master</button>
+              <button type="button" data-chart="ln">LN</button>
+            </div>
             <div class="song-search">
               <input type="search" id="song-search" aria-label="Search songs" placeholder="Search title, artist, or album" autocomplete="off" spellcheck="false">
             </div>
@@ -53,12 +59,7 @@
                 <p id="song-artist"></p>
               </div>
             </div>
-            <div id="difficulty" role="group" aria-label="Chart difficulty" hidden>
-              <button type="button" data-chart="easy">Easy</button>
-              <button type="button" data-chart="current">Standard</button>
-            <button type="button" data-chart="ln">LN</button>
-              <button type="button" data-chart="original">Original</button>
-            </div>
+            <button type="button" class="secondary-button" id="original-chart" aria-pressed="false" hidden>Original chart</button>
             <dl class="song-facts" id="song-facts"></dl>
             <p class="song-status" id="song-status" role="status"></p>
             <section class="local-scores" id="song-scores" aria-labelledby="song-scores-title" hidden>
@@ -67,7 +68,7 @@
               </header>
               <div class="local-scores-empty" id="song-scores-empty">
                 <strong>No local scores yet</strong>
-                <p>Finish this chart to set your first score.</p>
+
               </div>
               <div class="local-scores-list" id="song-scores-list" role="region" aria-label="Ranked scores" tabindex="0" hidden>
                 <table>
@@ -82,7 +83,13 @@
           <button type="button" class="secondary-button" id="songs-menu">Main menu</button>
           <div class="song-actions" id="song-actions">
             <button type="button" class="secondary-button" id="song-preview" hidden>Play preview</button>
-            <button type="button" class="secondary-button" id="song-attach">Choose audio file</button>
+            <details class="audio-options">
+              <summary>Audio files</summary>
+              <div>
+                <button type="button" class="secondary-button" id="songs-import">Import audio files</button>
+                <button type="button" class="secondary-button" id="song-attach">Choose audio file</button>
+              </div>
+            </details>
             <button type="button" class="start-button" id="song-play" hidden>Play chart</button>
           </div>
         </footer>
@@ -234,6 +241,9 @@
           <h2 id="controls-title">Settings</h2>
           <button type="button" class="secondary-button" id="close-controls" autofocus>Done</button>
         </header>
+        <label class="settings-speed">Scroll speed
+          <input id="settings-scroll-speed" type="number" min="1" max="40" step="0.1" value="8.0">
+        </label>
         <label class="menu-volume" for="menu-volume">Menu and preview volume
           <input id="menu-volume" type="range" min="0" max="100" value="55">
           <output id="menu-volume-value" for="menu-volume">55%</output>

@@ -3,7 +3,7 @@ import { practice } from './practice.js?v=6';
 import { DEFAULT_CONTROLS, INPUTS, keyLabel, loadBindings, saveBindings } from './bindings.js?v=3';
 import { PracticeClock } from './clock.js?v=5';
 import { MIN_SCROLL_SPEED, MAX_SCROLL_SPEED, loadScrollSpeed, normalizeScrollSpeed, noteTravelSeconds, saveScrollSpeed } from './scroll-speed.js';
-import { setupSongSelect } from './song-select.js?v=8';
+import { setupSongSelect } from './song-select.js?v=9';
 import { setupMenuAudio } from './menu-audio.js';
 import { formatAccuracy, gradeForAccuracy, livePosition, readScores, saveScore } from './scores.js?v=5';
 
@@ -25,6 +25,7 @@ const playArea = playfieldViewport.querySelector('.play-area');
 const menuStart = element('menu-start');
 const start = element('start');
 const sound = element('sound');
+const settingsSpeed = element('settings-scroll-speed');
 const scrollSpeedInput = element('scroll-speed');
 const scrollTravel = element('scroll-travel');
 const slower = element('scroll-slower');
@@ -485,7 +486,7 @@ function applyTrackInfo() {
   element('track-tempo').textContent = chart.tempo;
   element('intro-title').textContent = chart.title;
   element('intro-artist').textContent = chart.artist;
-  element('intro-meta').textContent = `4K · ${chart.id.endsWith('-ln') ? 'LN ' : ''}${chart.level} · ${chart.tempo}`;
+  element('intro-meta').textContent = `4K · ${chart.tier ? chart.tier + ' ' : ''}${chart.level} · ${chart.tempo}`;
   element('track-length').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   element('note-count').textContent = chart.notes.length;
   updateSoundControl();
@@ -520,7 +521,7 @@ function openMenu() {
 function showResults() {
   endPractice();
   const rank = saveScore(chart.id, run);
-  element('result-track').textContent = `${chart.title} · ${chart.id.endsWith('-ln') ? 'LN ' : ''}${chart.level}`;
+  element('result-track').textContent = `${chart.title} · ${chart.tier ? chart.tier + ' ' : ''}${chart.level}`;
   const status = element('result-status');
   status.textContent = run.cleared ? 'Cleared' : 'Clear missed';
   status.classList.toggle('is-clear', run.cleared);
@@ -687,7 +688,7 @@ function updateSoundControl() {
 }
 
 function updateScrollSpeedControls() {
-  scrollSpeedInput.value = scrollSpeed.toFixed(1);
+  settingsSpeed.value = scrollSpeedInput.value = scrollSpeed.toFixed(1);
   scrollTravel.textContent = `${Math.floor(noteTravelSeconds(scrollSpeed) * 1000)} ms`;
   slower.disabled = scrollSpeed === MIN_SCROLL_SPEED;
   faster.disabled = scrollSpeed === MAX_SCROLL_SPEED;
@@ -701,6 +702,7 @@ function changeScrollSpeed(value) {
   updateScrollSpeedControls();
 }
 
+settingsSpeed.addEventListener('change', () => changeScrollSpeed(settingsSpeed.valueAsNumber));
 slower.addEventListener('click', () => changeScrollSpeed(scrollSpeed - 1));
 faster.addEventListener('click', () => changeScrollSpeed(scrollSpeed + 1));
 scrollSpeedInput.addEventListener('change', () => changeScrollSpeed(scrollSpeedInput.valueAsNumber));
@@ -737,6 +739,7 @@ function openControls() {
 }
 
 element('controls').addEventListener('click', openControls);
+element('songs-settings').addEventListener('click', openControls);
 element('menu-controls').addEventListener('click', openControls);
 element('close-controls').addEventListener('click', () => controlsDialog.close());
 controlsDialog.addEventListener('close', () => {

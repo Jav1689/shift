@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FX, LANES, GameRun } from './rules.js';
-import { easyCharts, lnCharts, songCharts } from './song-charts.js';
+import { easyCharts, lnCharts, masterCharts, songCharts } from './song-charts.js';
 
 test('the expanded song catalog includes all eleven rated charts', () => {
   assert.equal(songCharts.size, 11);
@@ -38,7 +38,7 @@ test('LN variants have independent scores, paired notes and staggered holds', ()
   }
 });
 
-for (const chart of [...songCharts.values(), ...easyCharts.values(), ...lnCharts.values()]) {
+for (const chart of [...songCharts.values(), ...easyCharts.values(), ...lnCharts.values(), ...masterCharts.values()]) {
   test(`${chart.title} ${chart.level} can be hit from end to end with valid FX changes`, () => {
     const run = new GameRun(chart.notes);
     // Overlapping holds can end in the opposite order to their presses.
